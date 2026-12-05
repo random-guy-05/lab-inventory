@@ -1149,3 +1149,25 @@ dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select
   .inventory-layout, .core-shell { grid-template-rows: auto 1fr; align-content: start; }
   .inventory-nav { align-content: flex-start; align-self: start; }
 }
+
+/* Left rail: wide enough for every label, with even padding and a highlight that wraps the whole item. */
+@media (min-width: 601px) {
+  :root { --rail-width: 88px; }
+  .rail { padding: 14px 10px 12px; gap: 0; }
+  .rail .workspace { margin-bottom: 4px; }
+  .rail hr { width: 100%; margin: 12px 0 10px; border-top-color: #ffffff26; }
+  .rail button, .rail button[data-view] {
+    width: 100%; margin: 0 0 4px; padding: 10px 4px 9px; gap: 6px; border-radius: 10px;
+    font-size: 10.5px; font-weight: 500; line-height: 1.1; white-space: nowrap; letter-spacing: .005em; color: #b9c3ee;
+  }
+  .rail button > span svg { width: 19px; height: 19px; }
+  .rail button:hover { background: #ffffff14; color: #fff; }
+  .rail button.active { background: #ffffff24; color: #fff; box-shadow: inset 0 0 0 1px #ffffff14; }
+  .rail .account { margin: auto 0 0; padding: 10px 4px 8px; white-space: normal; overflow-wrap: anywhere; }
+  .rail .account span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* Section nav: a filled highlight instead of an edge bar that bent around the rounded corner. */
+.inventory-nav button, .inventory-nav button[aria-current=page] { box-shadow: none; }
+.inventory-nav button:hover { background: #f4f5fa; color: #10153f; }
+.inventory-nav button[aria-current=page] { background: #eef1ff; color: #2a3fc2; font-weight: 600; }
+.inventory-nav button[aria-current=page] svg { color: #3a55e8; }
