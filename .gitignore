@@ -1,0 +1,5 @@
+.lab-inventory/
+.DS_Store
+node_modules/
+*.sqlite
+*.sqlite-*

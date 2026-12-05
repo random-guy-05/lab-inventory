@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Inventory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%233a55e8%22/%3E%3Cg fill=%22white%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%222%22/%3E%3Ccircle cx=%2221%22 cy=%2211%22 r=%222%22/%3E%3Ccircle cx=%2211%22 cy=%2216%22 r=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%222%22/%3E%3Ccircle cx=%2211%22 cy=%2221%22 r=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2221%22 r=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2211%22 r=%222%22 opacity=%22.4%22/%3E%3C/g%3E%3Ccircle cx=%2221%22 cy=%2216%22 r=%222%22 fill=%22%237ff0d8%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body data-layout="loading">
+<aside class="rail" aria-label="Main navigation">
+  <button class="workspace" id="brand-home" title="Lab Inventory · Dashboard" aria-label="Lab Inventory dashboard"></button>
+  <hr>
+  <button data-view="dashboard"><span data-icon="home"></span>Dashboard</button>
+  <button data-view="notebook"><span data-icon="document"></span>Notebook</button>
+  <button data-view="freezers" class="active"><span data-icon="inventory"></span>Inventory</button>
+  <button data-view="core"><span data-icon="equipment"></span>Core</button>
+  <button data-view="reports"><span data-icon="chart"></span>Reports</button>
+  <button data-view="history"><span data-icon="history"></span>Activity</button>
+  <hr>
+  <button id="quick-add"><span data-icon="plus"></span>Add</button>
+  <button class="account" id="workspace-account" aria-label="Workspace account" disabled><b>RL</b><span>Research Lab</span></button>
+</aside>
+<header>
+  <nav id="breadcrumbs" aria-label="Storage path"></nav>
+  <div class="header-actions">
+    <button id="search-button" title="Search inventory" aria-label="Search inventory"><span data-icon="search"></span></button>
+    <button id="export-button" title="Export inventory CSV" aria-label="Export inventory CSV"><span data-icon="download"></span></button>
+    <button id="import-button" title="Import CSV or Excel inventory" aria-label="Import inventory CSV"><span data-icon="upload"></span></button>
+    <button id="theme-button" aria-label="Theme: system" title="Theme: system"></button>
+    <button id="alerts-button" aria-label="Notifications" aria-expanded="false" aria-controls="alerts-panel"><span data-icon="bell"></span><b hidden></b></button>
+    <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
+  </div>
+</header>
+<main id="view"></main>
+<aside id="alerts-panel" aria-label="Notifications" hidden></aside>
+<dialog id="dialog"></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
