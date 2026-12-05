@@ -278,7 +278,7 @@ export function createEquipment({ $, icon, escape, state, commit, render, showFo
           <td>${escape(booking.user)}</td><td>${dateFormat.format(new Date(booking.start))}</td>
           <td>${dateFormat.format(new Date(booking.end))}</td><td><span class="equipment-unit-status">${escape(booking.status)}</span></td>
           <td><button class="text-button" data-core-booking="${escape(booking.id)}">View</button></td></tr>`;
-      }).join('')}</tbody></table></div>` : '<p class="muted">No reservations in this date range.</p>';
+      }).join('')}</tbody></table></div>` : '<p class="table-empty">No reservations in this date range.</p>';
   }
   function scheduleView() {
     const first = new Date(startDay + 'T00:00:00');
@@ -506,7 +506,7 @@ export function createEquipment({ $, icon, escape, state, commit, render, showFo
       <th>Date</th><th>Hours</th><th>Amount</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${escape(row.name)}</td>
       <td>${escape(row.user)}</td><td>${escape(row.account || '—')}</td><td>${escape(row.date)}</td>
       <td>${row.hours.toFixed(2)}</td><td>${money.format(row.amount)}</td></tr>`).join('')}</tbody></table></div>
-      ${rows.length ? '' : '<p class="muted">Charges are recorded when a reservation is checked out.</p>'}`;
+      ${rows.length ? '' : '<p class="table-empty">No charges yet. A charge is recorded when a reservation is checked out.</p>'}`;
   }
   function exportCharges() {
     const rows = [['Equipment', 'Member', 'Billing account', 'Date', 'Hours', 'Amount USD'],

@@ -95,10 +95,10 @@ export function createAlerts({ state, stock, expiring, locate, select, openDocum
     button.dataset.tip = pending ? 'Notifications\n' + pending + (pending === 1 ? ' alert needs' : ' alerts need') + ' attention: low stock or expiring items.' : 'Notifications\nNo alerts. Recent activity is listed here.';
     if (panel.hidden) return;
     const filtered = items.filter((entry) => mode === 'All' || mode === entry.type);
-    panel.innerHTML = `<div class="alert-heading"><strong>Notification <span>${filtered.length}</span></strong>
+    panel.innerHTML = `<div class="alert-heading"><strong>Notifications <span>${filtered.length}</span></strong>
       <div class="table-actions"><select aria-label="Filter notifications">${['All', ...alertCategories].map((type) =>
         '<option' + (type === mode ? ' selected' : '') + '>' + type + '</option>').join('')}</select>
-      <button class="icon-button" id="notification-settings" aria-label="Notification preferences" title="Notification preferences">⚙</button></div></div>
+      <button class="icon-button" id="notification-settings" aria-label="Notification preferences" title="Notification preferences">${icon('settings')}</button></div></div>
       <div class="alerts-list">${filtered.map((entry, index) => `<div class="alert-entry">
         <span class="alert-symbol">${icon(entry.type === 'Activity' ? 'history' : 'inventory')}</span>
         <div>${entry.open ? '<button class="row-button" data-alert="' + index + '">' + escape(entry.name) + '</button>' : '<b>' + escape(entry.name) + '</b>'}

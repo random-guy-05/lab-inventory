@@ -109,7 +109,7 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
           <div class="space-map">${units.map((entry) => `<button ${editingLayout ? 'data-edit-unit' : 'data-place'}="${escape(entry.id)}" class="map-unit ${entry.color}"
             style="--x:${entry.x}%;--y:${entry.y}%;--w:${entry.width}%;--h:${entry.height}%">${escape(entry.name)}</button>`).join('')}</div></section>
         <section class="space-directory"><h2>${escape(space.name)}</h2>
-          <div class="directory-stats">${units.length} storage units　|　${categories.length} categories　|　${itemCount} items</div>
+          <div class="directory-stats"><span><b>${units.length}</b> ${units.length === 1 ? 'storage unit' : 'storage units'}</span><span><b>${categories.length}</b> ${categories.length === 1 ? 'category' : 'categories'}</span><span><b>${itemCount}</b> ${itemCount === 1 ? 'item' : 'items'}</span></div>
           <table class="list-table"><thead><tr><th>Storage name</th><th># of categories</th><th># of items</th></tr></thead>
           <tbody>${units.map((entry) => {
             const groups = categories.filter((category) => category.unit === entry.id);
@@ -124,10 +124,10 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
     } else {
       const spaces = [...data().spaces];
       if (spaceSort === 'Name') spaces.sort((a, b) => a.name.localeCompare(b.name));
-      withNav('consumables', `<input id="space-search" type="search" aria-label="Find consumables by keyword" placeholder="Find consumables by keyword">
-        <div class="page-heading"><h1>Consumable spaces</h1><div class="table-actions">
-        <button class="subtle" id="new-space">＋ New space</button>
-        <select id="space-sort" aria-label="Sort spaces"><option>Recently created</option><option>Name</option></select></div></div>
+      withNav('consumables', `<div class="page-heading"><div><h1>Consumable spaces</h1><p class="muted">Rooms and storage areas, with the supplies kept in each one.</p></div><div class="table-actions">
+        <select id="space-sort" aria-label="Sort spaces"><option>Recently created</option><option>Name</option></select>
+        <button class="subtle" id="new-space">＋ New space</button></div></div>
+        <input id="space-search" class="page-search" type="search" aria-label="Find consumables by keyword" placeholder="Find spaces or supplies by name">
         ${spaces.length ? '' : '<div class="empty-state">' + emptyArt('supplies') + '<h2>No storage spaces yet</h2><p>Add a room or storage area, lay out its cabinets and shelves, then track the supplies kept in each one.</p>' +
           '<button class="primary" data-empty-action="#new-space">' + icon('plus') + ' Add your first space</button></div>'}
         <div class="space-cards">${spaces.map((entry) => `<button class="space-card" data-place="${escape(entry.id)}">
@@ -438,12 +438,12 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
   function editOrder(order, reorder) {
     showForm(order ? 'Edit order' : 'New order', `
       <label>Request<input name="name" required maxlength="120" value="${escape(order?.name ?? reorder?.name)}"></label>
-      <label>Source / Vendor<input name="vendor" maxlength="120" value="${escape(order?.vendor ?? reorder?.source)}"></label>
-      ${orderFields.map(([key, label]) => '<label>' + label + '<input name="' + key + '" maxlength="120" value="' +
-        escape(order?.[key] ?? reorder?.[key]) + '"></label>').join('')}
-      <label>Quantity<input name="quantity" required type="number" min="1" value="${order?.quantity ?? 1}"></label>
-      <label>Unit cost<input name="cost" required type="number" min="0" step=".01" value="${order?.cost ?? 0}"></label>
-      <label>Order no.<input name="number" maxlength="80" value="${escape(order?.number)}"></label>
+      <div class="field-row"><label>Source / Vendor<input name="vendor" maxlength="120" value="${escape(order?.vendor ?? reorder?.source)}"></label>
+      <label>Order no.<input name="number" maxlength="80" value="${escape(order?.number)}"></label></div>
+      <div class="field-row"><label>Quantity<input name="quantity" required type="number" min="1" value="${order?.quantity ?? 1}"></label>
+      <label>Unit cost<input name="cost" required type="number" min="0" step=".01" value="${order?.cost ?? 0}"></label></div>
+      <div class="field-row">${orderFields.map(([key, label]) => '<label>' + label + '<input name="' + key + '" maxlength="120" value="' +
+        escape(order?.[key] ?? reorder?.[key]) + '"></label>').join('')}</div>
       <label>Link consumable<select name="item"><option value="">None</option>${data().items.map((item) =>
         '<option value="' + escape(item.id) + '"' + (item.id === (order?.item ?? reorder?.id) ? ' selected' : '') + '>' + escape(item.name) + '</option>').join('')}</select></label>
       <label>Notes<textarea name="notes" maxlength="1000">${escape(order?.notes)}</textarea></label>`, 'Save', (form) => {
@@ -452,7 +452,7 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
       const updated = { ...order, ...Object.fromEntries(form), name, id: order?.id ?? uuid(),
         quantity: Number(form.get('quantity')), cost: Number(form.get('cost')), number: form.get('number').trim(),
         status: order?.status ?? 'Requested', date: order?.date ?? today(), modified: today(),
-        requestedBy: order?.requestedBy ?? (order ? 'Research Lab' : actor()) };
+        requestedBy: order ? order.requestedBy : actor() };
       if (order) return updateOrder(updated, 'Updated order for ' + name);
       const orders = [updated, ...data().orders];
       return save({ orders }, 'Requested ' + name);

@@ -33,6 +33,7 @@ const icons = {
   history: 'M3 12a9 9 0 1 1 3 7 M3 5v7h7 M12 7v6l4 2',
   plus: 'M12 7v10 M7 12h10 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',
   search: 'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M15 15l6 6',
+  settings: 'M4 7h10 M18 7h2 M4 17h4 M12 17h8 M14 5v4 M8 15v4',
   download: 'M12 3v12m-5-5 5 5 5-5 M4 16v5h16v-5',
   upload: 'M12 16V4m-5 5 5-5 5 5 M4 16v5h16v-5',
   tube: 'M8 3h8v3H8z M9 6v12a3 3 0 0 0 6 0V6 M9 12h6',
@@ -447,11 +448,11 @@ function renderContainers(current) {
   if (!current) {
     $('#view').innerHTML = `<div class="inventory-layout">${inventoryNav('freezers')}
       <section class="inventory-main">
-        <input id="find-freezers" type="search" aria-label="Find freezers" placeholder="Find freezers by keyword">
-        <div class="page-heading"><h1>Freezers</h1><div class="table-actions">
+        <div class="page-heading"><div><h1>Freezers</h1><p class="muted">${children('').length} ${children('').length === 1 ? 'freezer' : 'freezers'} · ${state.samples.length} ${state.samples.length === 1 ? 'item' : 'items'} stored</p></div><div class="table-actions">
           <button class="subtle" id="sample-item-types">Item types</button>
           <button class="subtle" id="export-freezers-excel">Export Excel</button>
           <button class="subtle" id="add-freezer">＋ New freezer</button></div></div>
+        ${children('').length ? '<input id="find-freezers" class="page-search" type="search" aria-label="Find freezers" placeholder="Find freezers by name">' : ''}
         ${bookmarkedBoxes.some((id) => node(id)?.type === 'Box') ? '<section class="bookmarked-boxes"><h2>Bookmarked boxes</h2>' +
           bookmarkedBoxes.map(node).filter((entry) => entry?.type === 'Box').map((entry) => '<button class="subtle" data-container="' +
             escape(entry.id) + '">' + icon('bookmark') + ' ' + escape(entry.name) + '</button>').join('') + '</section>' : ''}
@@ -475,7 +476,7 @@ function renderContainers(current) {
     });
     $('#export-freezers-excel').onclick = () => exportSampleRows(state.samples, 'lab-inventory.xlsx');
     $('#add-freezer').onclick = () => addContainer('', 'Freezer');
-    $('#find-freezers').oninput = (event) => {
+    if ($('#find-freezers')) $('#find-freezers').oninput = (event) => {
       document.querySelectorAll('[data-container]').forEach((button) => {
         button.hidden = !button.textContent.toLowerCase().includes(event.target.value.trim().toLowerCase());
       });
@@ -487,7 +488,7 @@ function renderContainers(current) {
     const rack = current.type === 'Rack' ? current : null;
     $('#view').innerHTML = `<div class="storage-layout">
       <section class="storage-panel">
-        <div class="storage-heading">${icon('freezer')}<strong>${escape(freezer.name)}</strong>
+        <div class="storage-heading">${icon('freezer')}<strong>${escape(freezer.name)}<small>${escape(freezer.description || 'Freezer')}</small></strong>
           <button class="subtle" data-add-storage="${escape(freezer.id)}" data-kind="Shelf">＋ Add shelf</button>
           <button class="icon-button" data-export-storage="${escape(freezer.id)}" aria-label="Export freezer CSV">${icon('download')}</button></div>
         <div class="shelves">${children(freezer.id).map((entry) => `
@@ -498,16 +499,22 @@ function renderContainers(current) {
               <button class="icon-button" data-move-storage="${escape(entry.id)}" aria-label="Move shelf ${escape(entry.name)}">${icon('more')}</button></div>
             <div class="rack-cards">${children(entry.id).map((item) =>
               `<button class="rack-card ${rack?.id === item.id ? 'current' : ''}" data-container="${escape(item.id)}">
-                <span></span>${escape(item.name)}</button>`).join('')}</div>
+                <span class="rack-slots">${Array.from({ length: 6 }, (_, index) => '<i' + (index < children(item.id).length ? ' class="filled"' : '') + '></i>').join('')}</span>
+                <strong>${escape(item.name)}</strong><small>${children(item.id).length ? children(item.id).length + (children(item.id).length === 1 ? ' box' : ' boxes') : 'Empty'}</small></button>`).join('') ||
+                '<p class="muted shelf-empty">No racks on this shelf yet.</p>'}</div>
           </div>`).join('')}</div>
       </section>
       ${rack ? `<section class="storage-panel rack-panel"><div class="storage-heading">${icon('inventory')}<strong>${escape(rack.name)}</strong>
           <button class="subtle" data-add-storage="${escape(rack.id)}" data-kind="Box">＋ Add box</button>
           <button class="icon-button" data-export-storage="${escape(rack.id)}" aria-label="Export rack CSV">${icon('download')}</button>
           <button class="icon-button" data-move-storage="${escape(rack.id)}" aria-label="Move rack ${escape(rack.name)}">${icon('more')}</button></div>
-        <div class="box-cards">${children(rack.id).map((item) =>
-          '<button data-container="' + escape(item.id) + '">' + escape(item.name) + '</button>').join('')}</div></section>` : ''}
-      ${!rack && shelf ? '<p class="muted">Select a rack in ' + escape(shelf.name) + ' to view its boxes.</p>' : ''}
+        <div class="box-cards">${children(rack.id).map((item) => {
+          const capacity = boxPositions(item).length;
+          const stored = state.samples.filter((sample) => sample.box === item.id).length;
+          return '<button data-container="' + escape(item.id) + '"><strong>' + escape(item.name) + '</strong><small>' + stored + ' / ' + capacity + ' positions used</small>' +
+            '<span class="box-fill"><i style="width:' + Math.round(stored / Math.max(capacity, 1) * 100) + '%"></i></span></button>';
+        }).join('') || '<p class="muted">No boxes in this rack yet. Use “Add box” to create one.</p>'}</div></section>` : ''}
+      ${rack ? '' : '<div class="storage-hint">' + icon('inventory') + '<strong>' + (shelf ? 'Select a rack in ' + escape(shelf.name) : 'Select a rack') + '</strong><span>Its boxes appear here, with how full each one is.</span></div>'}
     </div>`;
     document.querySelectorAll('[data-export-storage]').forEach((button) => {
       button.onclick = () => {

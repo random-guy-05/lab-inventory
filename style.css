@@ -1037,3 +1037,115 @@ td.row-actions > * { vertical-align: middle; margin-left: 4px; }
 .equipment-cards > .empty-state { grid-column: 1 / -1; }
 .auth-hint { margin: 0; color: #5b6080; font-size: 13.5px; line-height: 1.5; }
 .auth-lede strong { color: #10153f; font-weight: 650; overflow-wrap: anywhere; }
+
+/* ==========================================================================
+   Layout system: one set of page margins, section navs, and headings for every screen.
+   ========================================================================== */
+:root { --page-x: clamp(20px, 3.4vw, 52px); --page-top: clamp(24px, 3vw, 40px); --page-bottom: 56px; --section-nav: clamp(200px, 17vw, 252px); }
+@media (min-width: 901px) {
+  main { padding: var(--page-top) var(--page-x) var(--page-bottom); }
+  main:has(.box-layout) { padding: calc(var(--page-top) - 8px) var(--page-x) var(--page-bottom); }
+  main:has(.inventory-layout), main:has(.core-shell, .reports-workspace), main:has(.notebook-layout), main:has(.tracker-form) { padding: 0; }
+  .inventory-layout, .core-shell { grid-template-columns: var(--section-nav) minmax(0, 1fr); }
+  .inventory-main, .inventory-main:has(.space-cards), .inventory-main:has(.freezer-cards), .core-main {
+    padding: var(--page-top) var(--page-x) var(--page-bottom); padding-inline: var(--page-x);
+  }
+  .inventory-nav, .core-shell .inventory-nav { padding: var(--page-top) 14px; }
+  .inventory-nav h1 { margin: 0 10px 18px; font-size: 20px; font-weight: 680; letter-spacing: -.02em; }
+  .inventory-nav button { border-radius: 8px; padding: 9px 12px; margin-bottom: 2px; }
+  .report-list { padding: 0; }
+  .reports-workspace > .report-list, .reports-workspace .report-list { padding: var(--page-top) var(--page-x) var(--page-bottom); }
+}
+.dashboard { margin: 0; max-width: 1280px; }
+
+/* Page headings share one size and rhythm. */
+.page-heading, .inventory-main .page-heading, .core-heading { align-items: flex-end; gap: 16px; margin: 0 0 24px; flex-wrap: wrap; }
+.page-heading h1, .inventory-main .page-heading h1, .core-heading h1, .report-list h1, .history-page h1 {
+  margin: 0; font-size: 26px; font-weight: 680; letter-spacing: -.022em; line-height: 1.2;
+}
+.page-heading p, .page-heading .muted, .core-heading .muted { display: block; margin: 5px 0 0; font-size: 13.5px; color: #5d6283; }
+.page-heading .table-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.page-search { display: block; width: min(100%, 440px); margin: -6px 0 22px; }
+.inventory-main > input[type=search] + .page-heading { margin-top: 0; }
+
+/* Buttons in toolbars line up at one height. */
+.page-heading .table-actions :is(button, select), .core-filters :is(input, select) { min-height: 36px; }
+.page-heading .table-actions .subtle { border: 1px solid #dfe2ee; background: #fff; border-radius: 8px; padding: 7px 13px; font-weight: 550; }
+.page-heading .table-actions .subtle:hover { border-color: #b7bdd8; background: #fafbff; text-decoration: none; }
+
+/* Section tabs inside detail panels, drawers, and instrument pages. */
+.item-tabs { gap: 22px; padding: 0 2px; }
+.item-tabs button, .core-tabs button { font-size: 13.5px; font-weight: 550; color: #5d6283; padding: 10px 0 9px; border-bottom-width: 2px; }
+.item-tabs button:hover { color: #10153f; text-decoration: none; }
+.item-tabs button[aria-pressed=true], .item-tabs button[aria-current=page] { color: #2f48d8; border-bottom-color: #3a55e8; }
+
+/* Freezer, shelf, and rack panels. */
+@media (min-width: 901px) { .storage-layout { grid-template-columns: minmax(340px, 1fr) minmax(0, 1.15fr); gap: clamp(16px, 2vw, 28px); } }
+.storage-panel { border-color: #e3e6f1; border-radius: 14px; box-shadow: 0 1px 2px #10153f0a; }
+.storage-heading { min-height: 56px; padding: 10px 14px 10px 18px; gap: 8px; background: #fbfbfe; }
+.storage-heading svg { width: 17px; height: 17px; color: #3a55e8; flex-shrink: 0; }
+.storage-heading strong { display: grid; gap: 1px; margin-right: auto; font-weight: 650; font-size: 14.5px; min-width: 0; }
+.storage-heading strong small { font-weight: 450; font-size: 12px; color: #6b7091; }
+.storage-heading button, .shelf-heading .subtle { margin-left: 0; }
+.storage-heading .subtle, .shelf-heading .subtle { border: 1px solid #dfe2ee; background: #fff; border-radius: 8px; padding: 6px 11px; font-weight: 550; font-size: 13px; }
+.shelves { padding: 4px 18px 18px; }
+.shelf-section { margin: 16px 0 22px; }
+.shelf-section + .shelf-section { padding-top: 18px; border-top: 1px solid #eef0f6; margin-top: 0; }
+.shelf-heading { gap: 6px; margin-bottom: 12px; }
+.shelf-heading > button:first-child { margin-right: auto; font-weight: 650; font-size: 14px; padding: 0; }
+.rack-cards { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.rack-card { aspect-ratio: auto; align-items: flex-start; justify-content: flex-start; gap: 2px; padding: 12px; border-radius: 10px; background: #fff; border-color: #e3e6f1; text-align: left; font-size: 12px; }
+.rack-card strong { font-size: 13.5px; font-weight: 650; color: #10153f; }
+.rack-card small { color: #6b7091; font-size: 12px; }
+.rack-card .rack-slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; width: 100%; height: auto; background: none; border-radius: 0; margin-bottom: 10px; }
+.rack-card .rack-slots i { height: 18px; border-radius: 3px; background: #eef0f7; border: 1px solid #e3e6f1; }
+.rack-card .rack-slots i.filled { background: #dfe5ff; border-color: #b9c5fb; }
+.rack-card:hover { border-color: #a9b4e8; box-shadow: 0 4px 14px #10153f12; }
+.rack-card.current { border-color: #3a55e8; box-shadow: 0 0 0 3px #3a55e81f; }
+.shelf-empty { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+.box-cards { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; padding: 18px; }
+.box-cards button { display: grid; gap: 4px; min-height: 0; padding: 14px; border-radius: 10px; border: 1px solid #e3e6f1; box-shadow: none; text-align: left; font-size: 12px; }
+.box-cards button strong { font-size: 13.5px; font-weight: 650; color: #10153f; line-height: 1.3; }
+.box-cards button small { color: #6b7091; font-size: 12px; }
+.box-cards button:hover { border-color: #a9b4e8; box-shadow: 0 4px 14px #10153f12; }
+.box-fill { display: block; height: 5px; margin-top: 6px; border-radius: 99px; background: #eef0f7; overflow: hidden; }
+.box-fill i { display: block; height: 100%; border-radius: inherit; background: #3a55e8; }
+.box-cards > p { grid-column: 1 / -1; margin: 8px 0; }
+.storage-hint { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 220px; padding: 32px; border: 1.5px dashed #d6dbec; border-radius: 14px; color: #6b7091; text-align: center; font-size: 13px; }
+.storage-hint svg { width: 22px; height: 22px; color: #8a93c4; }
+.storage-hint strong { color: #22284f; font-size: 14px; }
+
+/* Box view: breathing room under the legend and a balanced title. */
+.plate-legend { margin-top: 14px; padding-bottom: 4px; }
+.panel-heading h1 { text-wrap: balance; line-height: 1.25; }
+
+/* Space map: units keep clear of the map edge. */
+.space-map { margin: 14px; height: calc(min(66vh, 620px) - 28px); }
+
+/* Dialogs: comfortable padding and two-column rows for short fields. */
+dialog { padding: 26px 28px 24px; border-radius: 14px; border-color: #e3e6f1; box-shadow: 0 24px 60px #10153f33; }
+dialog h2 { font-size: 19px; letter-spacing: -.015em; margin-bottom: 18px; }
+dialog label { margin: 0 0 14px; font-size: 13px; font-weight: 600; color: #22284f; }
+dialog form > p.muted, dialog > p { margin: 0 0 14px; }
+.field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 14px; }
+.dialog-actions { margin-top: 22px; padding-top: 18px; border-top: 1px solid #eef0f6; }
+dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea) { min-height: 38px; border-radius: 8px; }
+
+/* Tables with no rows. */
+.table-empty { margin: 0; padding: 28px 16px; text-align: center; color: #6b7091; font-size: 13.5px; background: #fff; border: 1px solid #e3e6f1; border-top: 0; border-radius: 0 0 12px 12px; }
+
+/* Notifications panel. */
+.alert-heading { padding-bottom: 12px; border-bottom: 1px solid #eef0f6; }
+.alert-heading strong span { color: #3a55e8; }
+#notification-settings svg { width: 16px; height: 16px; }
+.inventory-main > .page-search { width: min(100%, 440px); padding: 9px 13px; }
+.core-filters input[type=search] { padding: 9px 13px; }
+.equipment-card-info > span { text-wrap: pretty; }
+.map-unit { font-size: 12px; font-weight: 550; display: grid; place-items: center; text-align: center; padding: 4px; border-radius: 6px; }
+.directory-stats { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 12px 16px; border-radius: 10px; background: #f1f3fa; color: #4a5072; font-size: 13px; }
+.directory-stats b { color: #10153f; font-weight: 680; margin-right: 3px; }
+/* Stacked layouts: the section nav keeps its natural height when the page content is short. */
+@media (max-width: 900px) {
+  .inventory-layout, .core-shell { grid-template-rows: auto 1fr; align-content: start; }
+  .inventory-nav { align-content: flex-start; align-self: start; }
+}
