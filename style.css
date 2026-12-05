@@ -1035,3 +1035,5 @@ td.row-actions > * { vertical-align: middle; margin-left: 4px; }
 #dialog .member-list { margin-bottom: 20px; }
 #dialog .table-actions + .inline-form, #dialog .invite-list + h3 { margin-top: 20px; }
 .equipment-cards > .empty-state { grid-column: 1 / -1; }
+.auth-hint { margin: 0; color: #5b6080; font-size: 13.5px; line-height: 1.5; }
+.auth-lede strong { color: #10153f; font-weight: 650; overflow-wrap: anywhere; }

@@ -22,7 +22,7 @@ To run your own copy:
 
 To preview locally, run `node server.js` and open http://127.0.0.1:8000. Run the tests with `node --test`.
 
-Sign-up doesn't require email confirmation. Password reset emails use Supabase's built-in sender, which allows a few emails per hour. For more, add your own SMTP server in the Supabase dashboard.
+Sign-up doesn't require email confirmation. To require it, rerun the deploy script with `REQUIRE_EMAIL_CONFIRMATION=1` and your mail server in `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_SENDER`. New accounts then get a branded confirmation email (`supabase/templates/`), and a lab named at sign-up is created once the address is confirmed. A mail server is required for this, because Supabase's built-in sender only delivers to members of your Supabase team. That built-in sender handles password reset emails, a few per hour.
 
 ## Appearance
 

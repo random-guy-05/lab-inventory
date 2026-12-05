@@ -113,6 +113,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
   // One screen for every signed-out step: sign in, create an account, forgot password, set a new password, and create a lab.
   async function showAuth(mode, { email = '', message = '', invite = readInvite() } = {}) {
     document.body.dataset.layout = 'auth';
+    const shownEmail = email;
     let inviteInfo = null;
     if (invite && ['sign-in', 'sign-up'].includes(mode)) {
       try { inviteInfo = await call('invite-info', { code: invite }); }
@@ -125,6 +126,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
       forgot: ['Reset password', 'Reset your password', 'Enter your account email and we’ll send you a link to choose a new password.'],
       reset: ['Choose a new password', 'Choose a new password', 'Enter a new password for ' + escape(user?.email ?? 'your account') + '.'],
       'create-lab': ['Create your lab', 'Create your lab', 'You’re signed in as ' + escape(user?.email ?? '') + '. Name your lab to get started.'],
+      'check-email': ['Confirm your email', 'Check your email', 'We sent a confirmation link to <strong>' + escape(email) + '</strong>. Open it on any device to finish creating your account.'],
     }[mode];
     document.title = copy[0] + ' · Lab Inventory';
     const forms = {
@@ -135,16 +137,24 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
       forgot: emailField(email),
       reset: passwordField('New password', 'new-password'),
       'create-lab': field('auth-lab', 'Lab name', '<input id="auth-lab" name="lab" required maxlength="60" autocomplete="organization" placeholder="e.g. Chen Lab">'),
+      'check-email': '<p class="auth-hint">Can’t find it? Check your spam folder, or send it again.</p>',
     }[mode];
-    const button = { 'sign-in': 'Sign in', 'sign-up': inviteInfo ? 'Create account and join' : 'Create account', forgot: 'Send reset link', reset: 'Update password', 'create-lab': 'Create lab' }[mode];
+    const button = { 'sign-in': 'Sign in', 'sign-up': inviteInfo ? 'Create account and join' : 'Create account', forgot: 'Send reset link', reset: 'Update password', 'create-lab': 'Create lab', 'check-email': 'Resend confirmation email' }[mode];
     const switcher = {
       'sign-in': 'New to Lab Inventory? <button type="button" class="auth-link" data-auth-mode="sign-up">Create an account</button>',
       'sign-up': 'Already have an account? <button type="button" class="auth-link" data-auth-mode="sign-in">Sign in</button>',
       forgot: 'Remembered it? <button type="button" class="auth-link" data-auth-mode="sign-in">Back to sign in</button>',
       reset: '',
+      'check-email': 'Wrong address? <button type="button" class="auth-link" data-auth-mode="sign-up">Start over</button> · Already confirmed? <button type="button" class="auth-link" data-auth-mode="sign-in">Sign in</button>',
       'create-lab': 'Joining a colleague’s lab? Open the invite link they sent you. <button type="button" class="auth-link" id="auth-sign-out">Sign out</button>',
     }[mode];
     const signedOut = ['sign-in', 'sign-up', 'forgot'].includes(mode);
+    // Confirmation links carry the invite, so joining works even when the email is opened on another device.
+    const confirmUrl = () => {
+      const url = appUrl();
+      if (invite) url.searchParams.set('invite', invite);
+      return url.href;
+    };
     view.innerHTML = `<section class="auth-page">${showcase()}
       <div class="auth-main">
         <div class="auth-card">
@@ -179,7 +189,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
     view.querySelector('#forgot-password')?.addEventListener('click', () => showAuth('forgot', { email: typedEmail() }));
     view.querySelector('#auth-sign-out')?.addEventListener('click', signOut);
     submit(form, async (data) => {
-      const email = data.email?.trim().toLowerCase();
+      const email = (data.email ?? (mode === 'check-email' ? shownEmail : undefined))?.trim().toLowerCase();
       if ('email' in data && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw Error('Enter a valid email address.');
       if ('password' in data && (mode !== 'sign-in' && data.password.length < 8)) throw Error('Use a password of at least 8 characters.');
       if ('password' in data && !data.password) throw Error('Enter your password.');
@@ -188,18 +198,28 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
       if ('lab' in data && (!lab || /[<>]/.test(lab))) throw Error('Enter a lab name of up to 60 characters.');
       if (mode === 'sign-in') {
         const { data: result, error: failure } = await client.auth.signInWithPassword({ email, password: data.password });
+        if (failure?.code === 'email_not_confirmed') return showAuth('check-email', { email, invite });
         if (failure) throw Error(failure.message === 'Invalid login credentials' ? 'Incorrect email or password.' : failure.message);
         user = result.user;
         return enter();
       }
       if (mode === 'sign-up') {
         const { data: result, error: failure } = await client.auth.signUp({
-          email, password: data.password, options: { data: { name: data.name.trim().slice(0, 60) }, emailRedirectTo: appUrl().href },
+          email, password: data.password,
+          options: { data: { name: data.name.trim().slice(0, 60), ...(lab ? { lab } : {}) }, emailRedirectTo: confirmUrl() },
         });
-        if (failure) throw Error(/already registered/i.test(failure.message) ? 'An account with this email already exists. Sign in instead.' : failure.message);
-        if (!result.session) return showAuth('sign-in', { email, message: 'Check your inbox to confirm your email, then sign in.' });
+        if (failure) throw Error(/already registered/i.test(failure.message) ? 'An account with this email already exists. Sign in instead.' :
+          /rate limit/i.test(failure.message) ? 'Too many emails were sent recently. Try again in a few minutes.' : failure.message);
+        // Supabase answers a sign-up for an existing address with an empty identity list instead of an error.
+        if (result.user && !result.user.identities?.length) throw Error('An account with this email already exists. Sign in instead.');
+        if (!result.session) return showAuth('check-email', { email, invite });
         user = result.user;
         return enter(lab);
+      }
+      if (mode === 'check-email') {
+        const { error: failure } = await client.auth.resend({ type: 'signup', email, options: { emailRedirectTo: confirmUrl() } });
+        if (failure) throw Error(/rate limit|security purposes/i.test(failure.message) ? 'Please wait a minute before sending another email.' : failure.message);
+        return showAuth('check-email', { email, invite, message: 'Sent. A new confirmation link is on its way.' });
       }
       if (mode === 'forgot') {
         const { error: failure } = await client.auth.resetPasswordForEmail(email, { redirectTo: appUrl().href });
@@ -233,6 +253,13 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
     }
     if (newLab) opened = (await call('create-lab', { name: newLab })).lab.id;
     labs = (await call('labs')).labs;
+    // A lab named at sign-up is created on the first sign-in after the email is confirmed.
+    const namedLab = user?.user_metadata?.lab;
+    if (namedLab && !labs.length && !code) {
+      opened = (await call('create-lab', { name: namedLab })).lab.id;
+      labs = (await call('labs')).labs;
+    }
+    if (namedLab) client.auth.updateUser({ data: { lab: null } }).catch(() => {});
     if (!labs.length) return showAuth('create-lab');
     labId = labs.find((lab) => lab.id === (opened || recall(labKey)))?.id ?? labs[0].id;
     remember(labKey, labId);

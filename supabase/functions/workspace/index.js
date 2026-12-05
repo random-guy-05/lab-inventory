@@ -182,6 +182,7 @@ Deno.serve(async (request) => {
     const token = request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '') ?? '';
     const { data, error } = token ? await admin.auth.getUser(token) : { data: {} };
     if (error || !data?.user) fail(401, 'Your session has ended. Sign in again.');
+    if (!data.user.email_confirmed_at) fail(403, 'Confirm your email address first. Check your inbox for the link.');
     return reply(200, await actions[body.action](data.user, body));
   } catch (error) {
     if (error instanceof RuleError) return reply(error.status, { error: error.message });
