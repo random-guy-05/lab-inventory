@@ -1,3 +1,4 @@
+import { emptyArt } from './illustrations.js';
 import { createProtocols } from './protocols.js';
 import { cleanNotebookHtml } from './notebook-content.js';
 
@@ -214,6 +215,10 @@ export function createNotebook({
     });
   }
   function emptyView() {
+    if (!trash && !data().documents.some((entry) => !entry.deleted)) {
+      return '<div class="empty-state">' + emptyArt('document') + '<h2>No documents yet</h2><p>Write protocols, experiment records, and checklists. Documents autosave, keep versions, and can link samples and supplies.</p>' +
+        '<button class="primary" data-empty-action="#notebook-create">' + icon('plus') + ' Create a document</button></div>';
+    }
     return '<div class="notebook-empty"><h1>' + (trash ? 'Deleted documents' : 'Notebooks') + '</h1><p class="muted">' +
       (trash ? 'Deleted documents will appear here.' : 'Select a document in the notebook.') + '</p></div>';
   }

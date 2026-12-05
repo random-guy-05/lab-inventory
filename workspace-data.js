@@ -46,3 +46,11 @@ export const seed = {
   samples: sampleSeed,
   history: [],
 };
+
+// A new lab starts empty: no demo samples, orders, instruments, or documents.
+export const emptyWorkspace = () => ({
+  nodes: [], samples: [], archived: [], history: [], reports: [],
+  stockData: { items: [], orders: [], spaces: [], units: [], categories: [], trackers: [] },
+  equipment: { instruments: [], bookings: [], training: [], waitlist: [] },
+  notebook: { folders: [], documents: [], protocols: [] },
+});

@@ -1,6 +1,6 @@
 import { csvCell } from './csv.js';
 import { activeTraining, equipmentSeed, overlaps, reservingStatuses, waitlistAvailability } from './equipment-data.js';
-import { instrumentArt } from './illustrations.js';
+import { emptyArt, instrumentArt } from './illustrations.js';
 
 const tabs = ['Equipment', 'Schedule', 'Waitlist', 'Training', 'Charges'];
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -95,7 +95,9 @@ export function createEquipment({ $, icon, escape, state, commit, render, showFo
       ${escape([item.site, item.location].filter(Boolean).map((part) => ' · ' + part).join(''))}</span>
       <span class="equipment-tags">${item.tag ? '<span>' + escape(item.tag) + '</span>' : ''}
       ${item.trainingRequired ? '<span>Training required</span>' : ''}</span></span></button>`).join('') :
-      '<p class="muted">No matching equipment.</p>';
+      data().instruments.length ? '<p class="muted">No matching equipment.</p>' : '<div class="empty-state">' + emptyArt('instrument') +
+      '<h2>No equipment yet</h2><p>Add your lab’s shared instruments so people can book time, join waitlists, and track training.</p>' +
+      '<button class="primary" data-empty-action="#new-equipment">' + icon('plus') + ' Add equipment</button></div>';
   }
   function wireCatalog() {
     function links() {

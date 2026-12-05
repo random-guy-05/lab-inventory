@@ -7,7 +7,7 @@ import { createEquipment } from './equipment.js';
 import { createReports } from './reports.js';
 import { createNotebook } from './notebook.js';
 import { createAlerts } from './alerts.js';
-import { api, createWorkspaceClient } from './workspace-client.js';
+import { createWorkspaceClient } from './workspace-client.js';
 import { boxPositions, seed } from './workspace-data.js';
 import { csvCell } from './csv.js';
 import { importMappedCsv } from './import-csv.js';
@@ -172,7 +172,16 @@ function render() {
       '#attach-stock-file', '#attach-order-file', '#new-order', '#reorder-stock', '[data-advance]', '#edit-order', '#add-comment', '#new-tracker', '[data-edit-tracker]',
     ].join(',')).forEach((button) => { button.hidden = true; });
   }
+  // Empty-state buttons repeat a page's main action, so they follow that action's visibility.
+  document.querySelectorAll('[data-empty-action]').forEach((button) => {
+    const target = $(button.dataset.emptyAction);
+    button.hidden = !target || target.hidden;
+  });
 }
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-empty-action]');
+  if (button) $(button.dataset.emptyAction)?.click();
+});
 const typeClass = (type = '') => 't-' + (String(type).toLowerCase().replace(/[^a-z]/g, '') || 'other');
 function expiringSoon(item) {
   return Boolean(item.expiration) && item.expiration <= new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
@@ -446,6 +455,8 @@ function renderContainers(current) {
         ${bookmarkedBoxes.some((id) => node(id)?.type === 'Box') ? '<section class="bookmarked-boxes"><h2>Bookmarked boxes</h2>' +
           bookmarkedBoxes.map(node).filter((entry) => entry?.type === 'Box').map((entry) => '<button class="subtle" data-container="' +
             escape(entry.id) + '">' + icon('bookmark') + ' ' + escape(entry.name) + '</button>').join('') + '</section>' : ''}
+        ${children('').length ? '' : '<div class="empty-state">' + emptyArt('freezer') + '<h2>No freezers yet</h2><p>Add a freezer, then shelves, racks, and boxes inside it. Each box gets a position map for its samples.</p>' +
+          '<button class="primary" data-empty-action="#add-freezer">' + icon('plus') + ' Add your first freezer</button></div>'}
         <div class="cards freezer-cards">${children('').map((entry) =>
           `<button class="card" data-container="${escape(entry.id)}"><span class="freezer-card-art">${freezerArt(entry)}</span>
             <span><strong>${escape(entry.name)}</strong><small>${escape(entry.description || 'Freezer')}</small></span></button>`).join('')}</div>
@@ -1127,16 +1138,16 @@ const reports = createReports({
   $, icon, escape, state: () => state, notebook: notebook.data, commit, render, showForm, uuid,
   author: () => workspace.member()?.name ?? 'You',
   editable: () => workspace.member()?.role !== 'viewer',
-  signers: async () => workspace.shared() ? (await api('report-signers')).members.map(({ name }) => name) : [],
+  signers: async () => workspace.shared() ? workspace.signers() : [],
   notify,
 });
 const alerts = createAlerts({
   state: () => state, stock: stockView.alerts, expiring: stockView.expiring, locate: location,
   select: (box, position) => navigate('freezers', box, position),
   openDocument: (id) => navigate('notebook', id), icon, escape, showForm, notify,
-  load: () => workspace.shared() ? api('alert-preferences') :
+  load: () => workspace.shared() ? workspace.alertPreferences() :
     JSON.parse(localStorage.getItem('lab-notification-preferences') || 'null') ?? defaultAlertPreferences,
-  save: (value) => workspace.shared() ? api('alert-preferences', 'PUT', value) :
+  save: (value) => workspace.shared() ? workspace.alertPreferences(value) :
     localStorage.setItem('lab-notification-preferences', JSON.stringify(value)),
 });
 const workspace = createWorkspaceClient({
@@ -1156,7 +1167,7 @@ const workspace = createWorkspaceClient({
     account.disabled = false;
     account.onclick = () => member ? workspace.account() : workspace.openSignIn();
     account.setAttribute('aria-label', member ? 'Workspace account' : 'Sign in');
-    account.querySelector('b').innerHTML = member ? escape(member.name.slice(0, 2).toUpperCase()) : icon('users');
+    account.querySelector('b').innerHTML = member ? escape((member.name.match(/\p{L}[\p{L}'’-]*/gu) ?? [member.name]).map((word) => word[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?') : icon('users');
     account.classList.toggle('signed-out', !member);
     account.querySelector('span').textContent = member?.name ?? 'Sign in';
     $('#quick-add').hidden = member?.role === 'viewer';
@@ -1184,11 +1195,11 @@ function drawThemeButton() {
 }
 drawThemeButton();
 installTooltips();
-workspace.init().catch(() => {
+workspace.init().catch((failure) => {
   document.body.dataset.layout = 'auth';
   $('#view').innerHTML = '<section class="auth-page auth-single"><div class="auth-main"><div class="auth-card">' +
     '<div class="auth-brand auth-brand-compact">' + brandMark(30) + '<span>Lab Inventory</span></div><h1>Can’t reach the workspace</h1>' +
-    '<p class="auth-lede" role="alert">Check that the server is still running, then try again.</p>' +
+    '<p class="auth-lede" role="alert">' + escape(failure?.message || 'Check your internet connection, then try again.') + '</p>' +
     '<form><button type="button" class="primary" id="retry-workspace">Try again</button></form></div></div></section>';
   $('#retry-workspace').onclick = () => location.reload();
 });

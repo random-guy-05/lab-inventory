@@ -303,9 +303,17 @@ export function brandMark(size = 32) {
 
 export function emptyArt(kind = 'document') {
   const p = palettes.blue;
-  const glyph = kind === 'activity'
-    ? `<circle cx="60" cy="46" r="22" fill="${white}" stroke="${ink}" stroke-width="2.4"/><path d="M60 34v12l8 6" fill="none" stroke="${p.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`
-    : `<rect x="40" y="18" width="40" height="52" rx="4" fill="${white}" stroke="${ink}" stroke-width="2.4"/>
+  const glyphs = {
+    activity: `<circle cx="60" cy="46" r="22" fill="${white}" stroke="${ink}" stroke-width="2.4"/><path d="M60 34v12l8 6" fill="none" stroke="${p.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+    freezer: `<rect x="42" y="16" width="36" height="56" rx="4" fill="${white}" stroke="${ink}" stroke-width="2.4"/><path d="M42 36h36" stroke="${ink}" stroke-width="2.4"/>
+       <path d="M71 23v7M71 42v10" stroke="${p.accent}" stroke-width="3" stroke-linecap="round"/><circle cx="54" cy="26" r="2.5" fill="${p.soft}"/>`,
+    supplies: `<path d="M36 34l24-12 24 12v26L60 72 36 60z" fill="${white}" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+       <path d="M36 34l24 12 24-12M60 46v26" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/><path d="M48 28l24 12" stroke="${p.accent}" stroke-width="3" stroke-linecap="round"/>`,
+    instrument: `<path d="M44 70h32M52 70v-9M47 60h22a5 5 0 0 0 5-5v-9" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>
+       <rect x="52" y="18" width="12" height="26" rx="2" fill="${white}" stroke="${ink}" stroke-width="2.4" transform="rotate(-20 58 31)"/>
+       <circle cx="74" cy="46" r="5" fill="${p.accent}"/>`,
+  };
+  const glyph = glyphs[kind] ?? `<rect x="40" y="18" width="40" height="52" rx="4" fill="${white}" stroke="${ink}" stroke-width="2.4"/>
        <path d="M48 32h24M48 40h24M48 48h14" stroke="${p.soft}" stroke-width="3" stroke-linecap="round"/>
        <circle cx="76" cy="62" r="11" fill="${p.accent}"/><path d="M71 62l3.5 3.5L81 59" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
   return `<svg class="empty-art" viewBox="0 0 120 92" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">

@@ -5,7 +5,7 @@ import { displayPosition } from './storage-grid.js';
 import { csvCell } from './csv.js';
 import { importMappedCsv } from './import-csv.js';
 import { barcode } from "./barcode.js";
-import { spaceArt } from './illustrations.js';
+import { emptyArt, spaceArt } from './illustrations.js';
 
 
 const titles = { consumables: 'Consumables', orders: 'Orders', stock: 'Stock tracker', repository: 'Repository' };
@@ -128,6 +128,8 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
         <div class="page-heading"><h1>Consumable spaces</h1><div class="table-actions">
         <button class="subtle" id="new-space">＋ New space</button>
         <select id="space-sort" aria-label="Sort spaces"><option>Recently created</option><option>Name</option></select></div></div>
+        ${spaces.length ? '' : '<div class="empty-state">' + emptyArt('supplies') + '<h2>No storage spaces yet</h2><p>Add a room or storage area, lay out its cabinets and shelves, then track the supplies kept in each one.</p>' +
+          '<button class="primary" data-empty-action="#new-space">' + icon('plus') + ' Add your first space</button></div>'}
         <div class="space-cards">${spaces.map((entry) => `<button class="space-card" data-place="${escape(entry.id)}">
           <span class="space-card-art">${spaceArt(entry)}</span><span>${icon('users')}<strong>${escape(entry.name)}</strong></span></button>`).join('')}</div>
         <div id="space-results" hidden></div>`);
@@ -343,7 +345,9 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
         <td>${escape(item.number) || '—'}</td><td>${statusBadge(item.status)}</td><td>${escape(item.date)}</td>
         <td class="row-actions">${orderAction(item) ? '<button class="row-action ' + (['Approve', 'Place order', 'Receive'].includes(orderAction(item)) ? 'strong' : '') + '" data-advance="' + escape(item.id) + '">' +
           orderAction(item) + '</button>' : ''}</td></tr>`).join('')}</tbody></table>
-      ${filtered.length ? '' : '<p class="muted">No matching orders.</p>'}</div>
+      ${filtered.length ? '' : items.length || orderQuery ? '<p class="muted">No matching orders.</p>' : '<div class="empty-state">' + emptyArt('supplies') +
+        '<h2>No orders yet</h2><p>Request supplies here. Orders move from approval to purchase to receipt, and received orders update stock.</p>' +
+        '<button class="primary" data-empty-action="#new-order">' + icon('plus') + ' Request an order</button></div>'}</div>
       <nav class="pagination" aria-label="Order pages"><button class="subtle" id="previous-page" ${orderPage ? '' : 'disabled'} aria-label="Previous page">‹</button>
       <span>${orderPage + 1} / ${maxPage + 1}</span><button class="subtle" id="next-page" ${orderPage < maxPage ? '' : 'disabled'} aria-label="Next page">›</button></nav>
       ${order ? orderPanel(order) : ''}`);

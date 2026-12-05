@@ -1,16 +1,28 @@
-# Lab inventory
+# Lab Inventory
 
-A recreation of Genemod's publicly demonstrated inventory workflows. Shared mode uses SQLite and starts with fictional inventory.
+Freezer maps, consumables, orders, notebooks, equipment booking, and reports for a whole lab, in the browser. A recreation of Genemod's publicly demonstrated inventory workflows.
 
-## Run the shared workspace
+**Open it:** https://random-guy-05.github.io/lab-inventory/
 
-With Node.js 24 or later, run `node server.js` from this directory. On first run your browser opens the **Create your workspace** page, where you name the workspace and choose the owner's username and password. The owner can rename the workspace later from **Workspace account**. If the browser doesn't open, click the setup link the server prints. That link works only on the first run and expires when setup completes. Set `LAB_INVENTORY_OPEN=0` to stop the browser from opening. After setup, members sign in at http://127.0.0.1:8000/sign-in. Open **Workspace account** at the bottom of the left rail to add editors or viewers, refresh the inventory, or manage backups.
+## Accounts and labs
 
-The server binds to loopback. To let lab members connect from other machines, route it through a private HTTPS reverse proxy that preserves the browser's host header and run with `LAB_INVENTORY_SECURE_COOKIE=1`. Set `LAB_INVENTORY_PORT` to change the port and `LAB_INVENTORY_DIR` to choose a data directory. By default, the database lives under `~/.lab-inventory/` in a directory specific to this checkout.
+Create an account with your name, email, and password, and name your lab. That's the whole setup, and you become the lab's owner. A new lab starts empty. Choose **Explore the demo workspace** on the sign-in page to try fictional inventory instead. The demo keeps its own copy in your browser.
 
-Editors and the owner can update inventory. Viewers can browse and export CSV. The server records the signed-in username on inventory changes and rejects saves based on an older revision. Refresh from the account menu or reload the page to see another member's edits. The owner can download or restore inventory snapshots. Restore replaces inventory data and adds an activity event, with existing account and activity records preserved. A backup file contains the activity history at the time it was downloaded.
+To add people, open the account menu at the bottom of the left rail, choose **Invite people**, and send the link. Anyone who opens it within 7 days can create an account, or sign in, and join as an editor or a viewer. Owners can change a member's role, remove members, revoke invite links, rename the lab, and download or restore inventory backups. Editors can change inventory. Viewers can browse and export. Anyone can belong to several labs and switch between them from the account menu. **Forgot password?** on the sign-in page emails a reset link.
 
-Choose **Explore the demo** on the sign-in page to try fictional inventory in your browser. You can also run `python3 -m http.server 8000 --bind 127.0.0.1` instead. That mode keeps its own copy in browser storage. Stop one server before starting the other on the same port.
+## How it works
+
+The app is a static site, so there's no server to run. Accounts use Supabase Auth, and each lab's data is stored in Supabase Postgres. The browser never reads the tables directly: row level security blocks it, and every read and write goes through the `workspace` edge function in `supabase/functions/workspace/`. That function checks the member's role, validates the change with the same rules the app uses (`workspace-rules.js`), records who made it in the activity history, and rejects saves based on an older revision. When that happens, refresh from the account menu or reload the page to see the other member's edits.
+
+To run your own copy:
+
+1. Create a Supabase project and a personal access token.
+2. Run `SUPABASE_ACCESS_TOKEN=sbp_… node scripts/deploy-supabase.mjs <project-ref> <site-url>`. It creates the tables (`supabase/schema.sql`), deploys the edge function, configures email sign-in, and writes the public URL and publishable key to `config.js`.
+3. Host the repository's files on any static host. This repository uses GitHub Pages.
+
+To preview locally, run `node server.js` and open http://127.0.0.1:8000. Run the tests with `node --test`.
+
+Sign-up doesn't require email confirmation. Password reset emails use Supabase's built-in sender, which allows a few emails per hour. For more, add your own SMTP server in the Supabase dashboard.
 
 ## Appearance
 
@@ -32,8 +44,7 @@ Use **Protocols** in the notebook sidebar to draft and publish reusable template
 
 See [public Genemod coverage](PARITY.md) for the behavior verified from public references and the remaining gaps.
 
-The local workspace accounts and roles, backup format, and notification rules are implementation choices. Native Genemod export compatibility and exact behavior of signed-in screens are unverified. Core's billing is a usage and charge export. Genemod's external booking portal, automatic fees, and payment processing are outside the current implementation. Workspace snapshots are limited to 16 MB and individual attachments to 512 KB.
+The accounts and roles, invite links, backup format, and notification rules are implementation choices. Native Genemod export compatibility and exact behavior of signed-in screens are unverified. Core's billing is a usage and charge export. Genemod's external booking portal, automatic fees, and payment processing are outside the current implementation. Workspace snapshots are limited to 16 MB and individual attachments to 512 KB.
 
 Visual references are the public [Virtual Freezers](https://genemod.net/products/virtual-freezers), [Consumables](https://genemod.net/products/lab-consumables), [Orders](https://genemod.net/products/orders), [Alerts](https://genemod.net/products/alerts), [Experiments](https://genemod.net/products/experiments), [Equipment](https://genemod.net/products/equipments), and [Reports](https://genemod.net/products/reports) demos. All illustrations are original vector artwork in `illustrations.js`.
 
-Run the workspace and equipment tests with `node --test`.

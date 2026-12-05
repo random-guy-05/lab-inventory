@@ -1010,3 +1010,28 @@ td.row-actions > * { vertical-align: middle; margin-left: 4px; }
 .stock-dot[data-tip] { cursor: help; }
 :root[data-theme="dark"] .well-flag { box-shadow: 0 0 0 2px #171a2c; }
 #tooltip { border: 1px solid #ffffff1f; }
+
+/* Supabase sign-in: mode links, notices, and the account dialog's members and invite links. */
+.auth-label-row { display: flex; justify-content: space-between; align-items: baseline; }
+.auth-link { border: 0; background: none; padding: 0; color: #3a55e8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.auth-link:hover { text-decoration: underline; }
+.auth-switch { margin: 18px 0 0; color: #5b6080; font-size: 13.5px; text-align: center; line-height: 1.6; }
+.auth-switch .auth-link { font-size: 13.5px; }
+.auth-notice { margin: 0; padding: 10px 12px; border-radius: 8px; background: #eef7f1; color: #1e6b3d; border: 1px solid #cbe8d5; font-size: 13px; line-height: 1.45; }
+.account-who { margin: -4px 0 18px; line-height: 1.5; }
+.member-list div > span:first-child { display: grid; gap: 1px; min-width: 0; }
+.member-list small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.member-actions { display: flex; align-items: center; gap: 8px; }
+.member-actions select { padding: 4px 6px; }
+.inline-form .muted { margin: 0; font-size: 12.5px; }
+.inline-form-row select { flex: 1; min-width: 0; }
+.invite-list { display: grid; gap: 8px; margin: -8px 0 18px; }
+.invite-row { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 8px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.invite-row.fresh { border-color: #3a55e8; box-shadow: 0 0 0 3px #3a55e81f; }
+.invite-meta { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+.invite-row input { min-width: 0; font-size: 12.5px; }
+.danger-text { color: #b42318; margin-right: auto; }
+#dialog h3 { margin: 18px 0 8px; }
+#dialog .member-list { margin-bottom: 20px; }
+#dialog .table-actions + .inline-form, #dialog .invite-list + h3 { margin-top: 20px; }
+.equipment-cards > .empty-state { grid-column: 1 / -1; }

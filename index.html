@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="description" content="Freezer maps, consumables, orders, notebooks, and equipment booking for your whole lab.">
 <title>Lab Inventory</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%233a55e8%22/%3E%3Cg fill=%22white%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%222%22/%3E%3Ccircle cx=%2221%22 cy=%2211%22 r=%222%22/%3E%3Ccircle cx=%2211%22 cy=%2216%22 r=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%222%22/%3E%3Ccircle cx=%2211%22 cy=%2221%22 r=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2221%22 r=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2211%22 r=%222%22 opacity=%22.4%22/%3E%3C/g%3E%3Ccircle cx=%2221%22 cy=%2216%22 r=%222%22 fill=%22%237ff0d8%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
+<script src="vendor/supabase.js"></script>
 <script type="module" src="app.js"></script>
 </head>
 <body data-layout="loading">
