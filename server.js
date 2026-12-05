@@ -47,7 +47,7 @@ const setLabName = (value) => db.prepare("INSERT INTO settings VALUES ('lab_name
 const allowedFiles = new Map([
   ['/', ['index.html', 'text/html']], ['/index.html', ['index.html', 'text/html']],
   ['/sign-in', ['index.html', 'text/html']], ['/setup', ['index.html', 'text/html']],
-  ...['app', 'barcode', 'csv', 'stock', 'workspace-data', 'workspace-client', 'alerts', 'notebook', 'notebook-content', 'import-csv', 'equipment', 'equipment-data', 'reports', 'storage-grid', 'stock-data', 'spreadsheets', 'protocols', 'sample-types', 'sample-type-editor', 'report-signoffs', 'alert-preferences', 'illustrations', 'theme'].map((name) =>
+  ...['app', 'barcode', 'csv', 'stock', 'workspace-data', 'workspace-client', 'alerts', 'notebook', 'notebook-content', 'import-csv', 'equipment', 'equipment-data', 'reports', 'storage-grid', 'stock-data', 'spreadsheets', 'protocols', 'sample-types', 'sample-type-editor', 'report-signoffs', 'alert-preferences', 'illustrations', 'theme', 'tooltip'].map((name) =>
     ['/' + name + '.js', [name + '.js', 'text/javascript']]),
   ['/style.css', ['style.css', 'text/css']],
   ['/vendor/xlsx.mini.min.js', ['vendor/xlsx.mini.min.js', 'text/javascript']],

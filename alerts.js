@@ -90,7 +90,9 @@ export function createAlerts({ state, stock, expiring, locate, select, openDocum
       control.setAttribute('aria-pressed', String(following(control.dataset.followKind, control.dataset.followId)));
     });
     read();
-    dot.hidden = !items.some((entry) => entry.type !== 'Activity');
+    const pending = items.filter((entry) => entry.type !== 'Activity').length;
+    dot.hidden = !pending;
+    button.dataset.tip = pending ? 'Notifications\n' + pending + (pending === 1 ? ' alert needs' : ' alerts need') + ' attention: low stock or expiring items.' : 'Notifications\nNo alerts. Recent activity is listed here.';
     if (panel.hidden) return;
     const filtered = items.filter((entry) => mode === 'All' || mode === entry.type);
     panel.innerHTML = `<div class="alert-heading"><strong>Notification <span>${filtered.length}</span></strong>

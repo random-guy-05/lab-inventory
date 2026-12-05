@@ -14,6 +14,7 @@ import { importMappedCsv } from './import-csv.js';
 import { renderStockViews } from './stock.js';
 import { barcode } from './barcode.js';
 import { brandMark, emptyArt, freezerArt } from './illustrations.js';
+import { installTooltips } from './tooltip.js';
 import { defaultStock } from './stock-data.js';
 import { equipmentSeed } from './equipment-data.js';
 
@@ -176,6 +177,14 @@ const typeClass = (type = '') => 't-' + (String(type).toLowerCase().replace(/[^a
 function expiringSoon(item) {
   return Boolean(item.expiration) && item.expiration <= new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
 }
+function expiryNote(item) {
+  if (!expiringSoon(item)) return null;
+  const days = Math.round((Date.parse(item.expiration) - Date.parse(today())) / 864e5);
+  const plural = (n) => n + (n === 1 ? ' day' : ' days');
+  if (days < 0) return { tone: 'expired', text: 'Expired ' + plural(-days) + ' ago (' + item.expiration + ')', meaning: 'Red dot: past its expiration date.' };
+  return { tone: 'soon', text: (days === 0 ? 'Expires today' : 'Expires in ' + plural(days)) + ' (' + item.expiration + ')',
+    meaning: 'Amber dot: expires within 30 days.' };
+}
 function renderBox(box) {
   const { rows = 9, columns = 9 } = box;
   const samples = state.samples.filter((sample) => sample.box === box.id);
@@ -190,17 +199,24 @@ function renderBox(box) {
       const item = byPosition.get(position);
       const where = displayPosition(box, position);
       const label = where + ': ' + (item ? item.name + (item.type ? ' (' + item.type + ')' : '') : 'Empty');
-      const classes = ['well', item ? typeClass(item.type) : 'empty', selection.has(position) ? 'selected' : '',
-        item && expiringSoon(item) ? 'expiring' : ''].filter(Boolean).join(' ');
+      const expiry = item && expiryNote(item);
+      const classes = ['well', item ? typeClass(item.type) : 'empty', selection.has(position) ? 'selected' : ''].filter(Boolean).join(' ');
+      const tip = item ? [item.name, [item.type || 'Item', 'Position ' + where].join(' · '),
+        [item.owner && 'Owner: ' + item.owner, item.quantity].filter(Boolean).join(' · '), expiry?.text].filter(Boolean).join('\n')
+        : where + ' · Empty\nSelect it, then choose Add sample.';
       return '<td><button class="' + classes + '" data-position="' + position + '" aria-pressed="' + selection.has(position) +
-        '" aria-label="' + escape(label) + '" title="' + escape(label) + '">' +
-        (item ? '<i class="well-cap" aria-hidden="true"></i><span>' + escape(item.name) + '</span>' : '<small aria-hidden="true">' + escape(where) + '</small>') +
+        '" aria-label="' + escape(label + (expiry ? '. ' + expiry.text : '')) + '" data-tip="' + escape(tip) + '">' +
+        (item ? '<i class="well-cap" aria-hidden="true"></i><span>' + escape(item.name) + '</span>' +
+          (expiry ? '<i class="well-flag ' + expiry.tone + '" aria-hidden="true" data-tip="' + escape(expiry.text + '\n' + expiry.meaning) + '"></i>' : '')
+          : '<small aria-hidden="true">' + escape(where) + '</small>') +
         '</button></td>';
     }).join('') + '</tr>';
   }).join('');
   const lastModified = [box.modified, ...samples.map((item) => item.modified)].filter(Boolean).sort().at(-1) || box.created;
   const typeCounts = [...samples.reduce((counts, item) => counts.set(item.type || 'Other', (counts.get(item.type || 'Other') ?? 0) + 1), new Map())];
   const expiringCount = samples.filter(expiringSoon).length;
+  const expiredCount = samples.filter((item) => expiryNote(item)?.tone === 'expired').length;
+  const soonCount = expiringCount - expiredCount;
   const contributors = new Set(samples.map((item) => item.owner).filter(Boolean)).size;
   const sampleIds = new Set(samples.map((item) => item.id));
   const boxEvents = state.history.filter((event) => event.actor && (event.box === box.id || event.destination === box.id ||
@@ -227,9 +243,10 @@ function renderBox(box) {
           <thead><tr><th></th>${Array.from({ length: columns }, (_, index) => '<th scope="col">' + labels.column(index) + '</th>').join('')}</tr></thead>
           <tbody>${tableRows}</tbody>
         </table></div>
-        <div class="plate-legend">${typeCounts.map(([type, count]) => '<span><i class="well-cap ' + typeClass(type) + '"></i>' + escape(type) + ' <b>' + count + '</b></span>').join('')}
-          <span><i class="well-cap empty"></i>Empty <b>${wells.length - samples.length}</b></span>
-          ${expiringCount ? '<span><i class="well-cap expiring-key"></i>Expires within 30 days <b>' + expiringCount + '</b></span>' : ''}</div>
+        <div class="plate-legend">${typeCounts.map(([type, count]) => '<span data-tip="' + escape(type + '\nThe colored cap on a position shows its item type. ' + count + ' in this box.') + '"><i class="well-cap ' + typeClass(type) + '"></i>' + escape(type) + ' <b>' + count + '</b></span>').join('')}
+          <span data-tip="Empty\nDashed positions are open and can take a new item."><i class="well-cap empty"></i>Empty <b>${wells.length - samples.length}</b></span>
+          ${soonCount ? '<span data-tip="Expiring soon\nAn amber dot in the top-right corner means the item expires within 30 days."><i class="well-cap expiring-key"></i>Expires within 30 days <b>' + soonCount + '</b></span>' : ''}
+          ${expiredCount ? '<span data-tip="Expired\nA red dot in the top-right corner means the item is past its expiration date."><i class="well-cap expired-key"></i>Expired <b>' + expiredCount + '</b></span>' : ''}</div>
       </section>
       <aside class="details ${sample ? 'item-shell' : ''}" aria-label="${sample ? 'Item details' : 'Box details'}">
         ${sample ? itemPanel(sample) : `
@@ -533,7 +550,7 @@ function renderDashboard() {
       <section class="panel"><div class="panel-head"><h2>Running low</h2><button class="text-button" data-go="stock">Stock tracker</button></div>
         ${low.length ? '<ul class="panel-list">' + low.slice(0, 5).map((item) => {
           const ratio = Math.max(0, Math.min(1, item.quantity / Math.max(item.minimum * 2, 1)));
-          return `<li><span class="stock-dot ${item.quantity <= 0 ? 'out-of-stock' : 'running-low'}"></span><div><strong>${escape(item.name)}</strong>
+          return `<li><span class="stock-dot ${item.quantity <= 0 ? 'out-of-stock' : 'running-low'}" data-tip="${item.quantity <= 0 ? 'Out of stock' : 'Running low'}\nAt or below the reorder level of ${escape(String(item.minimum))} ${escape(item.unit)}."></span><div><strong>${escape(item.name)}</strong>
             <small>${escape(String(item.quantity))} left · reorder at ${escape(String(item.minimum))} ${escape(item.unit)}</small></div>
             <span class="meter small"><span style="width:${Math.round(ratio * 100)}%"></span></span></li>`;
         }).join('') + '</ul>' : '<p class="panel-empty">No consumables are below their minimum.</p>'}</section>
@@ -1166,6 +1183,7 @@ function drawThemeButton() {
   button.onclick = () => { window.labTheme?.set(next); drawThemeButton(); notify('Theme: ' + next); };
 }
 drawThemeButton();
+installTooltips();
 workspace.init().catch(() => {
   document.body.dataset.layout = 'auth';
   $('#view').innerHTML = '<section class="auth-page auth-single"><div class="auth-main"><div class="auth-card">' +

@@ -990,3 +990,23 @@ td.row-actions > * { vertical-align: middle; margin-left: 4px; }
 .empty-state .primary { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; }
 .tracker-table .record-table th, .tracker-table .record-table td { padding: 8px 12px; }
 .inventory-main > input[type=search] + .page-heading { margin-top: 22px; }
+
+/* ---------- Tooltips and status dots ---------- */
+#tooltip {
+  position: fixed; z-index: 50; max-width: 260px; display: grid; gap: 2px; padding: 8px 11px; border-radius: 9px;
+  background: #10153f; color: #dfe4ff; font-size: 12px; line-height: 1.4; pointer-events: none;
+  box-shadow: 0 10px 28px #0a103a40; animation: tip-in .12s ease-out;
+}
+#tooltip strong { color: #fff; font-weight: 650; }
+#tooltip span { color: #c3cbf2; }
+@keyframes tip-in { from { opacity: 0; transform: translateY(3px); } }
+.well-flag { position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; cursor: help; }
+.well-flag::after { content: ''; position: absolute; inset: -6px; }
+.well-flag.soon { background: #f2a33a; }
+.well-flag.expired { background: #e0465f; }
+.well.expiring::before { display: none; }
+.plate-legend span[data-tip] { cursor: help; }
+.plate-legend .well-cap.expired-key { background: #e0465f; }
+.stock-dot[data-tip] { cursor: help; }
+:root[data-theme="dark"] .well-flag { box-shadow: 0 0 0 2px #171a2c; }
+#tooltip { border: 1px solid #ffffff1f; }

@@ -59,7 +59,7 @@
   const mapColors = (value, role) => value.replace(colorToken, (match) => shift(toRgb(match), role));
   const roles = [
     ['color', 'text'], ['caret-color', 'text'], ['text-decoration-color', 'text'], ['fill', 'text'],
-    ['background-color', 'background'], ['background-image', 'background'],
+    ['background', 'background'], ['background-color', 'background'], ['background-image', 'background'],
     ['border-top-color', 'border'], ['border-right-color', 'border'], ['border-bottom-color', 'border'], ['border-left-color', 'border'],
     ['outline-color', 'border'],
   ];
