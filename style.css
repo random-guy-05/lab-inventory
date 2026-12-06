@@ -631,7 +631,7 @@ body:is([data-layout=loading], [data-layout=auth]) #view { margin: 0; padding: 0
 .rail { background: linear-gradient(180deg, #0b1764, #081250); }
 .rail .workspace { background: none; border: 0; padding: 0; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 8px; }
 .rail .workspace:hover { background: none; filter: brightness(1.08); }
-.rail .workspace .brand-mark { display: block; box-shadow: 0 4px 12px #00000040; border-radius: 8px; }
+.rail .workspace .brand-mark { display: block; width: 28px; height: 28px; }
 .rail .account b { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%; background: linear-gradient(135deg, #7ff0d8, #3fc6a8); color: #06302a; font-size: 10.5px; letter-spacing: .02em; }
 .rail .account.signed-out b { background: #ffffff1f; color: #dfe5ff; }
 .rail .account.signed-out b svg { width: 15px; height: 15px; }
