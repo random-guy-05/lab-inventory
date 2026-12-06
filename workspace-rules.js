@@ -8,6 +8,14 @@ export const maxWorkspaceBytes = 16 * 1024 * 1024;
 export const validLabName = (value) => typeof value === 'string' && value.trim() === value &&
   value.length >= 1 && value.length <= 60 && !/[<>]/.test(value);
 export const validMemberName = validLabName;
+export function defaultLabName(name) {
+  if (typeof name !== 'string') return '';
+  const cleaned = name.replace(/[<>]/g, '').replace(/,.*$/, '').trim();
+  if (!cleaned) return '';
+  const words = cleaned.split(/\s+/).filter((word) => !/^(jr\.?|sr\.?|ii|iii|iv|phd|ph\.d\.?|md|m\.d\.?)$/i.test(word));
+  const last = (words.at(-1) || cleaned.split(/\s+/).at(-1) || '').slice(0, 56).trim();
+  return last ? last + ' Lab' : '';
+}
 export const roles = ['owner', 'editor', 'viewer'];
 
 export class RuleError extends Error {

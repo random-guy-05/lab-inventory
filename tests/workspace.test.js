@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { test } from 'node:test';
 import { emptyWorkspace, seed } from '../workspace-data.js';
 import { validateInventory } from '../workspace-validation.js';
-import { nextWorkspace, RuleError, uniqueMemberName, validLabName } from '../workspace-rules.js';
+import { defaultLabName, nextWorkspace, RuleError, uniqueMemberName, validLabName } from '../workspace-rules.js';
 
 const owner = { name: 'Maya Chen', role: 'owner' };
 const editor = { name: 'Sam Lee', role: 'editor' };
@@ -50,6 +50,11 @@ test('member names stay unique within a lab', () => {
   assert.equal(uniqueMemberName('', 'sam.lee@lab.org', []), 'sam.lee');
   assert.equal(uniqueMemberName('<script>', 'x@lab.org', []), 'x');
   assert.ok(validLabName('Chen Lab') && !validLabName('') && !validLabName(' Chen Lab') && !validLabName('a'.repeat(61)) && !validLabName('<b>'));
+  assert.equal(defaultLabName('Maya Chen'), 'Chen Lab');
+  assert.equal(defaultLabName('Dr. Maya Chen, PhD'), 'Chen Lab');
+  assert.equal(defaultLabName('John Smith Jr.'), 'Smith Lab');
+  assert.equal(defaultLabName('Maya'), 'Maya Lab');
+  assert.equal(defaultLabName('   '), '');
 });
 
 test('the local preview server serves the app but not deploy files or secrets', { timeout: 10_000 }, async () => {

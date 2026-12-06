@@ -1,5 +1,6 @@
 import { brandMark } from './illustrations.js';
 import { supabaseKey, supabaseUrl } from './config.js';
+import { defaultLabName } from './workspace-rules.js';
 
 // Accounts and lab data live in Supabase. Sign-in uses Supabase Auth; every lab read and write goes
 // through the `workspace` edge function, which checks the member's role and validates the change.
@@ -123,7 +124,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
         (inviteInfo ? '' : field('auth-lab', 'Lab name', '<input id="auth-lab" name="lab" required maxlength="60" autocomplete="organization" placeholder="e.g. Chen Lab">')),
       forgot: emailField(email),
       reset: passwordField('New password', 'new-password'),
-      'create-lab': field('auth-lab', 'Lab name', '<input id="auth-lab" name="lab" required maxlength="60" autocomplete="organization" placeholder="e.g. Chen Lab">'),
+      'create-lab': field('auth-lab', 'Lab name', `<input id="auth-lab" name="lab" required maxlength="60" autocomplete="organization" placeholder="e.g. Chen Lab" value="${escape(defaultLabName(user?.user_metadata?.name ?? ''))}">`),
       'check-email': '<p class="auth-hint">Can’t find it? Check your spam folder, or send it again.</p>',
     }[mode];
     const button = { 'sign-in': 'Sign in', 'sign-up': inviteInfo ? 'Create account and join' : 'Create account', forgot: 'Send reset link', reset: 'Update password', 'create-lab': 'Create lab', 'check-email': 'Resend confirmation email' }[mode];
@@ -162,6 +163,13 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
       </div>
     </section>`;
     const form = view.querySelector('form');
+    const nameInput = form.querySelector('#auth-name');
+    const labInput = form.querySelector('#auth-lab');
+    if (nameInput && labInput) {
+      let labEdited = false;
+      labInput.addEventListener('input', () => { labEdited = Boolean(labInput.value.trim()); });
+      nameInput.addEventListener('input', () => { if (!labEdited) labInput.value = defaultLabName(nameInput.value); });
+    }
     const password = form.querySelector('#auth-password');
     const toggle = form.querySelector('#show-auth-password');
     if (toggle) toggle.onclick = () => {
@@ -181,7 +189,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
       if ('password' in data && (mode !== 'sign-in' && data.password.length < 8)) throw Error('Use a password of at least 8 characters.');
       if ('password' in data && !data.password) throw Error('Enter your password.');
       if ('name' in data && !data.name.trim()) throw Error('Enter your name.');
-      const lab = data.lab?.trim();
+      const lab = (data.lab?.trim() || (mode === 'sign-up' ? defaultLabName(data.name) : ''));
       if ('lab' in data && (!lab || /[<>]/.test(lab))) throw Error('Enter a lab name of up to 60 characters.');
       if (mode === 'sign-in') {
         const { data: result, error: failure } = await client.auth.signInWithPassword({ email, password: data.password });
@@ -334,7 +342,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
           <select id="switch-lab" name="lab">${others.map((lab) => `<option value="${escape(lab.id)}">${escape(lab.name)} · ${roleLabel(lab.role)}</option>`).join('')}</select>
           <button type="submit" class="secondary">Open</button></div><p role="alert" hidden></p></form>` : ''}
         <form id="new-lab-form" class="inline-form"><label for="new-lab">Start another lab</label><div class="inline-form-row">
-          <input id="new-lab" name="name" required maxlength="60" placeholder="Lab name"><button type="submit" class="secondary">Create</button></div>
+          <input id="new-lab" name="name" required maxlength="60" placeholder="${escape(defaultLabName(member?.name ?? '') || 'Lab name')}"><button type="submit" class="secondary">Create</button></div>
           <p role="alert" hidden></p></form>
         <div class="dialog-actions">${owner ? '' : '<button type="button" class="text-button danger-text" id="leave-lab">Leave lab</button>'}
           <button type="button" class="secondary" id="refresh-workspace">Refresh inventory</button>
