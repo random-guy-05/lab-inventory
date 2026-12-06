@@ -20,7 +20,7 @@ import { equipmentSeed } from './equipment-data.js';
 
 const icons = {
   bookmark: 'M6 3h12v18l-6-4-6 4z',
-  equipment: 'M5 21h14 M9 21v-5 M6 15h10a3 3 0 0 0 3-3V8 M8 3h4v7H8z M10 10v3 M4 16h10',
+  equipment: 'M3.5 21h17 M12.5 21c4.2-.4 7-3.7 7-7.6 0-3.1-1.9-5.6-4.8-6.6 M6.8 4.3L10.6 2.5l4.6 9.6-3.8 1.8z M13.3 13l1.2 2.6 M5.5 17.5h8.5',
   calendar: 'M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M7 14h3 M14 14h3 M7 17h3',
   chart: 'M3 3v18h18 M7 17v-5 M12 17V7 M17 17v-8',
   document: 'M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h8',
