@@ -41,13 +41,12 @@ export function createReports({ $, escape, icon, state, notebook, commit, render
     $('#view').innerHTML = `<div class="reports-workspace">
       <div class="report-toolbar">
         <button class="row-button" id="report-back"><span aria-hidden="true">←</span> ${escape(title())}</button>
-        <ol class="report-steps" aria-label="Report steps">${['Select documents', 'Customize contents', 'Preview'].map((name, index) =>
-          '<li class="' + (saved || step >= index + 1 ? 'done' : '') + '" title="' + name + '" aria-label="' + name +
-          '"' + (!saved && step === index + 1 ? ' aria-current="step"' : '') + '>' +
-          (saved || step > index + 1 ? '✓' : index + 1) + '</li>').join('')}</ol>
+        <ol class="report-steps" aria-label="Report steps">${['Select documents', 'Arrange contents', 'Preview'].map((name, index) =>
+          '<li class="' + (saved || step >= index + 1 ? 'done' : '') + '"' + (!saved && step === index + 1 ? ' aria-current="step"' : '') + '><b>' +
+          (saved || step > index + 1 ? '✓' : index + 1) + '</b><span>' + name + '</span></li>').join('')}</ol>
         <div class="table-actions">${saved ?
           '<button class="subtle" id="report-download">Download HTML</button><button class="primary" id="report-print">Print / Save PDF</button>' :
-          step === 1 ? '<button class="primary" id="report-next" ' + (draft.entries.length ? '' : 'disabled') + '>Next: Customize TOC</button>' :
+          step === 1 ? '<button class="primary" id="report-next" ' + (draft.entries.length ? '' : 'disabled') + '>Next: Arrange contents</button>' :
           step === 2 ? '<button class="primary" id="report-next">Generate report</button>' :
           '<button class="primary" id="report-finalize">Finalize report</button>'}
         </div>

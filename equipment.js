@@ -142,8 +142,8 @@ export function createEquipment({ $, icon, escape, state, commit, render, showFo
         `<section class="core-panel"><div class="inline-heading"><h2>Units</h2>${manager() ? '<button class="subtle" id="new-unit">＋ Add unit</button>' : ''}</div>
         <table class="list-table"><thead><tr><th>Unit</th><th>Location</th><th>Status</th>${manager() ? '<th></th>' : ''}</tr></thead>
         <tbody>${item.units.map((unit) => `<tr><td>${escape(unit.name)}</td><td>${escape(unit.location)}</td>
-          <td><span class="equipment-unit-status">${escape(unit.status)}</span></td>${manager() ? '<td><button class="text-button" data-edit-unit="' +
-          escape(unit.id) + '">Edit unit</button></td>' : ''}</tr>`).join('')}</tbody></table></section>`}`;
+          <td><span class="pill ${unit.status === 'Available' ? 'ok' : 'pending'}">${escape(unit.status)}</span></td>${manager() ? '<td><button class="text-button" data-edit-unit="' +
+          escape(unit.id) + '">Edit</button></td>' : ''}</tr>`).join('')}</tbody></table></section>`}`;
   }
   function wireInstrument(item) {
     document.querySelectorAll('[data-equipment-tab]').forEach((button) => {
@@ -303,7 +303,9 @@ export function createEquipment({ $, icon, escape, state, commit, render, showFo
         <tbody>${entries.flatMap((item) => item.units.map((unit) => {
           const canBook = editor() && unit.status === 'Available' &&
             (!item.trainingRequired || activeTraining(data(), item.id, me(), new Date().toISOString()));
-          return `<tr><th scope="row">${escape(item.name)}<small>${escape(unit.name)}</small></th>${days.map((date) => {
+          const blocked = !editor() ? '' : unit.status !== 'Available' ? 'In maintenance' :
+            item.trainingRequired && !activeTraining(data(), item.id, me(), new Date().toISOString()) ? 'Training required to book' : '';
+          return `<tr${blocked ? ' class="schedule-blocked"' : ''}><th scope="row">${escape(item.name)}<small>${escape(unit.name)}${blocked ? ' · <span class="slot-note">' + blocked + '</span>' : ''}</small></th>${days.map((date) => {
             const span = { start: date.toISOString(), end: addDays(date, 1).toISOString() };
             const entries = visibleBookings.filter((booking) => booking.unit === unit.id &&
               reservingStatuses.includes(booking.status) && overlaps(booking, span));
@@ -417,7 +419,7 @@ export function createEquipment({ $, icon, escape, state, commit, render, showFo
               '<button class="text-button" data-claim-slot="' + escape(entry.id) + '">Claim slot</button>' : ''}
             ${editor() && entry.user === me() && entry.status === 'Waiting' ?
               '<button class="text-button" data-leave-waitlist="' + escape(entry.id) + '">Leave waitlist</button>' : ''}</td></tr>`;
-        }).join('')}</tbody></table></div>${entries.length ? '' : '<p class="muted">No waitlist requests.</p>'}`;
+        }).join('')}</tbody></table></div>${entries.length ? '' : '<p class="table-empty">No one is waiting. When a slot is taken, members can join its waitlist from the schedule.</p>'}`;
   }
   function wireWaitlist() {
     document.querySelectorAll('[data-claim-slot]').forEach((button) => {
@@ -470,7 +472,7 @@ export function createEquipment({ $, icon, escape, state, commit, render, showFo
         return `<tr><td>${escape(item?.name)}</td><td>${escape(record.user)}</td><td>${expired ? 'Expired' : escape(record.status)}</td>
           <td>${record.expires ? escape(weekdayFormat.format(new Date(record.expires))) : '—'}</td><td>${manager() && record.status === 'Requested' ?
             '<button class="text-button" data-review-training="' + escape(record.id) + '">Review</button>' : ''}</td></tr>`;
-      }).join('')}</tbody></table></div>${list.length ? '' : '<p class="muted">No training records.</p>'}`;
+      }).join('')}</tbody></table></div>${list.length ? '' : '<p class="table-empty">No training records yet. Requests appear here when members ask for training on an instrument.</p>'}`;
   }
   function wireTraining() {
     document.querySelectorAll('[data-review-training]').forEach((button) => {

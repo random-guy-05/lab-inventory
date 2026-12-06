@@ -143,7 +143,7 @@ export function createNotebook({
     $('#view').innerHTML = `<div class="notebook-layout">
       <aside class="notebook-sidebar" aria-label="Notebooks">
         <div class="notebook-workspace">${icon('folder')} <span>${escape(labName())}</span></div>
-        ${editable() ? '<button class="primary" id="notebook-create">⊕ Create new</button>' : ''}
+        ${editable() ? '<button class="primary" id="notebook-create">' + icon('plus') + ' Create new</button>' : ''}
         <input id="notebook-search" type="search" placeholder="Search" aria-label="Search notebooks" value="${escape(query)}">
         <button class="notebook-library-button" id="open-protocols" aria-pressed="${libraryOpen}">${icon('document')} Protocols</button>
         <div class="notebook-tree" id="notebook-tree"></div>
@@ -560,8 +560,9 @@ export function createNotebook({
   }
   function choiceModal(title, choices) {
     const dialog = $('#dialog');
-    dialog.innerHTML = '<h2>' + escape(title) + '</h2><div class="notebook-choice">' + choices.map(([label], index) =>
-      '<button class="result" data-notebook-choice="' + index + '">' + escape(label) + '</button>').join('') +
+    dialog.innerHTML = '<h2>' + escape(title) + '</h2><div class="notebook-choice">' + choices.map(([label, , detail, glyph], index) =>
+      '<button class="choice-card" data-notebook-choice="' + index + '"><span class="card-icon">' + icon(glyph || 'document') + '</span><span><strong>' +
+      escape(label) + '</strong>' + (detail ? '<small>' + escape(detail) + '</small>' : '') + '</span></button>').join('') +
       '</div><form method="dialog" class="dialog-actions"><button class="secondary">Close</button></form>';
     dialog.querySelectorAll('[data-notebook-choice]').forEach((button) => {
       button.onclick = () => {
@@ -572,7 +573,8 @@ export function createNotebook({
     dialog.showModal();
   }
   function create() {
-    choiceModal('Create new', [['Document', () => editProperties()], ['Folder', () => newFolder()]]);
+    choiceModal('Create new', [['Document', () => editProperties(), 'A page for records, protocols, and results', 'document'],
+      ['Folder', () => newFolder(), 'Group related documents together', 'folder']]);
   }
   function folderOptions(selected) {
     return '<option value="">No folder</option>' + data().folders.map((folder) =>
@@ -630,14 +632,14 @@ export function createNotebook({
   }
   function documentOptions(entry) {
     const choices = [
-      ['Export document', () => exportDocument(entry)],
-      ['Version history', () => togglePanel('versions')],
+      ['Export document', () => exportDocument(entry), 'Download it as an HTML file', 'download'],
+      ['Version history', () => togglePanel('versions'), 'See and compare saved versions', 'history'],
     ];
     if (editable() && !entry.deleted) choices.push(
-      ['Edit properties', () => editProperties(entry)],
-      ['Move to Deleted', () => deleteDocument(entry)],
+      ['Edit properties', () => editProperties(entry), 'Title, folder, status, and assignee', 'document'],
+      ['Move to Deleted', () => deleteDocument(entry), 'You can restore it from Deleted later', 'archive'],
     );
-    if (editable() && entry.deleted) choices.push(['Restore', () => restoreDocument(entry)]);
+    if (editable() && entry.deleted) choices.push(['Restore', () => restoreDocument(entry), 'Move it back to its folder', 'history']);
     choiceModal('Document options', choices);
   }
   function deleteDocument(entry) {

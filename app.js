@@ -34,6 +34,7 @@ const icons = {
   plus: 'M12 7v10 M7 12h10 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',
   search: 'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M15 15l6 6',
   settings: 'M4 7h10 M18 7h2 M4 17h4 M12 17h8 M14 5v4 M8 15v4',
+  close: 'M6 6l12 12 M18 6L6 18',
   download: 'M12 3v12m-5-5 5 5 5-5 M4 16v5h16v-5',
   upload: 'M12 16V4m-5 5 5-5 5 5 M4 16v5h16v-5',
   tube: 'M8 3h8v3H8z M9 6v12a3 3 0 0 0 6 0V6 M9 12h6',
@@ -232,14 +233,14 @@ function renderBox(box) {
   const boxEvents = state.history.filter((event) => event.actor && (event.box === box.id || event.destination === box.id ||
     event.ids?.some((id) => sampleIds.has(id))));
   const toolbar = selection.size ? `
-    <span>${selection.size} selected:</span>
+    <span class="selection-count">${selection.size} selected</span>
     <button data-action="copy" ${chosen.length ? '' : 'disabled'}>Copy</button>
     <button data-action="paste" ${clipboard.length && clipboard.length <= selection.size && !chosen.length ? '' : 'disabled'}>Paste (${clipboard.length})</button>
     <button data-action="move" ${chosen.length ? '' : 'disabled'}>Move to</button>
     <button data-action="barcode" ${chosen.some((item) => barcode(item.id)) ? '' : 'disabled'}>Generate Barcode</button>
-    <button data-action="archive" ${chosen.length ? '' : 'disabled'}>${icon('inventory')} Archive selected</button>
-    ${selection.size === 1 && !sample ? '<button data-action="edit">Add sample</button>' : ''}
-    <button data-action="clear" aria-label="Clear selection">×</button>` : `
+    <button data-action="archive" ${chosen.length ? '' : 'disabled'}>Archive</button>
+    ${selection.size === 1 && !sample ? '<button data-action="edit" class="primary-action">＋ Add sample</button>' : ''}
+    <button data-action="clear" class="clear-selection" aria-label="Clear selection" title="Clear selection">Clear</button>` : `
     <button class="subtle" data-action="import">Import items</button>
     <button class="subtle" data-action="restore">Restore items</button>
     <button class="subtle" data-action="customize">Customize box</button>
@@ -260,14 +261,15 @@ function renderBox(box) {
       </section>
       <aside class="details ${sample ? 'item-shell' : ''}" aria-label="${sample ? 'Item details' : 'Box details'}">
         ${sample ? itemPanel(sample) : `
-          <div class="panel-heading"><h1>${icon('box')}${escape(box.name)}</h1>
+          <div class="panel-heading stacked"><span class="panel-kicker">${icon('box')}Box · ${rows} × ${columns}</span>
             <div class="table-actions"><button class="icon-button" id="follow-inventory" data-action="follow-box" aria-label="Follow box"
               data-follow-kind="boxes" data-follow-id="${escape(box.id)}" title="Follow box updates">${icon('bell')}</button>
             <button class="icon-button" id="bookmark-box" data-action="bookmark" aria-label="Bookmark box"
               aria-pressed="${bookmarkedBoxes.includes(box.id)}">${icon('bookmark')}</button>
             <button class="icon-button" data-action="export-box" aria-label="Export box CSV">${icon('download')}</button>
             <button class="icon-button" data-action="export-box-excel" aria-label="Export box Excel" title="Export box Excel">XLSX</button>
-            <button class="icon-button" data-action="customize" aria-label="Box options">${icon('more')}</button></div></div>
+            <button class="icon-button" data-action="customize" aria-label="Box options">${icon('more')}</button></div>
+            <h1>${escape(box.name)}</h1></div>
           <div class="occupancy"><div class="occupancy-head"><span>Occupancy</span><strong>${samples.length}<small> / ${wells.length}</small></strong></div>
             <span class="meter stacked">${typeCounts.map(([type, count]) => '<span class="' + typeClass(type) + '" style="width:' + (count / wells.length * 100) + '%"></span>').join('')}</span>
             <p>${escape(box.description || (wells.length - samples.length) + ' open ' + (wells.length - samples.length === 1 ? 'position' : 'positions') + (expiringCount ? ' · ' + expiringCount + ' expiring soon' : ''))}</p></div>
@@ -411,10 +413,11 @@ function itemPanel(sample) {
       fileLinks(sample.files),
   };
   return `<section class="item-panel">
-    <div class="panel-heading"><h1>${icon('tube')}${escape(sample.name)}</h1>
+    <div class="panel-heading stacked"><span class="panel-kicker">${icon('tube')}${escape(sample.type || 'Item')} · ${escape(displayPosition(node(sample.box), sample.position))}</span>
       <div class="table-actions"><button class="icon-button" id="follow-inventory" data-action="follow-item" aria-label="Follow sample"
         data-follow-kind="samples" data-follow-id="${escape(sample.id)}" title="Follow sample updates">${icon('bell')}</button>
-      <button class="icon-button" data-action="edit" aria-label="Edit sample" title="Edit sample">${icon('more')}</button></div></div>
+      <button class="icon-button" data-action="edit" aria-label="Edit sample" title="Edit sample">${icon('more')}</button></div>
+      <h1>${escape(sample.name)}</h1></div>
     <nav class="item-tabs" aria-label="Item sections">${tabs.map((tab) =>
       '<button data-tab="' + tab + '" aria-pressed="' + (tab === detailTab) + '">' + tab + '</button>').join('')}</nav>
     <div class="item-content">${contents[detailTab]}</div>
@@ -422,9 +425,13 @@ function itemPanel(sample) {
 }
 function activity(events, empty = '') {
   return events.length ? '<div class="activity-feed">' + events.map((event) =>
-    '<div class="activity-entry"><b class="avatar">RL</b><div>' + escape(event.message) +
+    '<div class="activity-entry"><b class="avatar">' + escape(personInitials(event.actor)) + '</b><div>' + escape(event.message) +
     '<small>' + (event.actor ? escape(event.actor) + ' · ' : '') + escape(new Date(event.date).toLocaleString()) + '</small></div></div>').join('') +
     '</div>' : empty ? '<p class="muted">' + escape(empty) + '</p>' : '';
+}
+function personInitials(name) {
+  const words = String(name || '').match(/\p{L}[\p{L}'’-]*/gu) ?? [];
+  return words.map((word) => word[0]).slice(0, 2).join('').toUpperCase() || '·';
 }
 function metadata(pairs) {
   return '<dl class="metadata">' + pairs.map(([label, value]) =>
@@ -662,8 +669,15 @@ function editSample(box, position) {
     return '<label>' + labels[field] + '<input name="' + field + '" value="' + value + '" ' +
       (field === 'expiration' ? 'type="date"' : 'maxlength="150"') +
       (field === 'name' ? ' required' : '') + '></label>';
-  }).join('');
-  showForm((existing ? 'Edit sample' : 'Add sample') + ' · ' + displayPosition(node(box), position), inputs, 'Save', (form) => {
+  });
+  // Short fields sit in pairs so the whole form fits without scrolling.
+  const at_ = (field) => inputs[fields.indexOf(field)];
+  const pair = (a, b) => '<div class="field-row">' + at_(a) + at_(b) + '</div>';
+  const typeInput = at_('type');
+  const typeExtras = typeInput.slice(typeInput.indexOf('</label>') + 8);
+  const formHtml = at_('name') + '<div class="field-row">' + typeInput.slice(0, typeInput.indexOf('</label>') + 8) + at_('owner') + '</div>' + typeExtras +
+    pair('quantity', 'expiration') + pair('reference', 'catalog') + pair('lot', 'source') + at_('notes');
+  showForm((existing ? 'Edit sample' : 'Add sample') + ' · ' + displayPosition(node(box), position), formHtml, 'Save', (form) => {
     const sample = Object.fromEntries(fields.map((field) => [field, form.get(field).trim()]));
     if (!sample.name) return 'Enter a sample name.';
     const customFields = Object.assign(Object.create(null), existing?.customFields);
@@ -852,8 +866,8 @@ function customizeBox(box) {
   showForm('Customize box', `
     <label>Name<input name="name" maxlength="100" value="${escape(box.name)}" required></label>
     <label>Description<textarea name="description" maxlength="300">${escape(box.description)}</textarea></label>
-    <label>Rows<input name="rows" type="number" min="1" max="26" value="${box.rows ?? 9}" required></label>
-    <label>Columns<input name="columns" type="number" min="1" max="26" value="${box.columns ?? 9}" required></label>
+    <div class="field-row"><label>Rows<input name="rows" type="number" min="1" max="26" value="${box.rows ?? 9}" required></label>
+    <label>Columns<input name="columns" type="number" min="1" max="26" value="${box.columns ?? 9}" required></label></div>
     <label for="box-axis-direction">Position labels</label><select id="box-axis-direction" name="axisDirection">
       ${[[0, 'Numbered rows, lettered columns'], [1, 'Lettered rows, numbered columns'], [2, 'Numbered rows and columns']].map(([value, label]) =>
         '<option value="' + value + '"' + ((box.axisDirection ?? 1) === value ? ' selected' : '') + '>' + label + '</option>').join('')}
@@ -1174,7 +1188,7 @@ const workspace = createWorkspaceClient({
     account.disabled = false;
     account.onclick = () => member ? workspace.account() : workspace.openSignIn();
     account.setAttribute('aria-label', member ? 'Workspace account' : 'Sign in');
-    account.querySelector('b').innerHTML = member ? escape((member.name.match(/\p{L}[\p{L}'’-]*/gu) ?? [member.name]).map((word) => word[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?') : icon('users');
+    account.querySelector('b').innerHTML = member ? escape(personInitials(member.name)) : icon('users');
     account.classList.toggle('signed-out', !member);
     account.querySelector('span').textContent = member?.name ?? 'Sign in';
     $('#quick-add').hidden = member?.role === 'viewer';

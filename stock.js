@@ -94,9 +94,11 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
       const categories = data().categories.filter((entry) => entry.unit === unit.id);
       $('#view').innerHTML = `<section class="storage-panel category-list"><div class="storage-heading">
         ${icon('inventory')}<strong>${escape(unit.name)}</strong><button class="subtle" id="new-category">＋ Add category</button></div>
-        <div class="cards">${categories.map((entry) => '<button class="card" data-place="' + escape(entry.id) + '">' +
-          icon('tube') + '<strong>' + escape(entry.name) + '</strong><small>' +
-          data().items.filter((item) => item.category === entry.id).length + ' items</small></button>').join('')}</div></section>`;
+        <div class="cards category-cards">${categories.map((entry) => {
+          const count = data().items.filter((item) => item.category === entry.id).length;
+          return '<button class="card category-card" data-place="' + escape(entry.id) + '"><span class="card-icon">' + icon('tube') + '</span><strong>' +
+            escape(entry.name) + '</strong><small>' + count + (count === 1 ? ' item' : ' items') + '</small></button>';
+        }).join('') || '<p class="muted">No categories yet. Use “Add category” to start tracking supplies kept here.</p>'}</div></section>`;
       $('#new-category').onclick = () => addPlace('category', unit.id);
     } else if (space) {
       const units = data().units.filter((entry) => entry.space === space.id);
@@ -204,8 +206,9 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
       Barcode: barcodeForItem(item),
       Files: '<button class="subtle" id="attach-stock-file">Add file</button>' + fileLinks(item.files),
     }[activeItemTab];
+    const contributors = new Set([category.createdBy, ...items.map((entry) => entry.createdBy)].filter(Boolean)).size;
     $('#view').innerHTML = `<div class="category-layout">
-      <section><div class="table-actions"><button class="subtle" id="new-item">⊕ Create new item</button>
+      <section><div class="table-actions"><button class="subtle" id="new-item">＋ New item</button>
       <button class="subtle" id="export-items">Export to CSV</button><button class="subtle" id="export-stock-excel">Export Excel</button><button class="subtle" id="import-items">Import</button></div>
       <div class="table-frame"><table class="list-table">
       <thead><tr>${[['id', 'ID'], ['name', 'Item'], ['unit', 'Unit'], ['quantity', 'Qty']].map(([key, title]) =>
@@ -214,11 +217,14 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
         <td>${escape(entry.id.length > 8 ? entry.id.slice(0, 8) : entry.id)}</td><td><button class="row-button" data-item="${escape(entry.id)}">
         ${escape(entry.name)}</button></td><td>${escape(entry.unit || '—')}</td><td>${entry.quantity}</td></tr>`).join('')}</tbody></table></div></section>
       <aside class="details ${item ? 'item-shell' : ''}">${item ? `<section class="item-panel">
-        <div class="panel-heading"><h1>${icon('tube')}${escape(item.name)}</h1><button class="icon-button" id="edit-stock" aria-label="Edit item">${icon('more')}</button></div>
+        <div class="panel-heading stacked"><span class="panel-kicker">${icon('tube')}Consumable · ${escape(category.name)}</span>
+          <div class="table-actions"><button class="icon-button" id="edit-stock" aria-label="Edit item" title="Edit item">${icon('more')}</button></div>
+          <h1>${escape(item.name)}</h1></div>
         <nav class="item-tabs" aria-label="Consumable sections">${tabs.map((tab) => '<button data-stock-tab="' + tab + '" aria-pressed="' +
           (activeItemTab === tab) + '">' + tab + '</button>').join('')}</nav><div class="item-content">${itemContent}</div></section>`
-        : `<div class="panel-heading"><h1>${escape(category.name)}</h1></div><div class="metrics">
-          <span>${icon('tube')}${items.length} items</span><span>${icon('users')}1 contributor</span></div>
+        : `<div class="panel-heading stacked"><span class="panel-kicker">${icon('inventory')}Category${byId('units', category.unit) ? ' · ' + escape(byId('units', category.unit).name) : ''}</span>
+          <h1>${escape(category.name)}</h1></div><div class="metrics">
+          <span>${icon('tube')}${items.length} ${items.length === 1 ? 'item' : 'items'}</span><span>${icon('users')}${contributors} ${contributors === 1 ? 'contributor' : 'contributors'}</span></div>
           ${metadata([['Created on', category.created], ['Created by', category.createdBy || '—']])}`}</aside></div>`;
     $('#new-item').onclick = () => editItem(category.id);
     if (item) $('#edit-stock').onclick = () => editItem(category.id, item);
@@ -345,11 +351,11 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
         <td>${escape(item.number) || '—'}</td><td>${statusBadge(item.status)}</td><td>${escape(item.date)}</td>
         <td class="row-actions">${orderAction(item) ? '<button class="row-action ' + (['Approve', 'Place order', 'Receive'].includes(orderAction(item)) ? 'strong' : '') + '" data-advance="' + escape(item.id) + '">' +
           orderAction(item) + '</button>' : ''}</td></tr>`).join('')}</tbody></table>
-      ${filtered.length ? '' : items.length || orderQuery ? '<p class="muted">No matching orders.</p>' : '<div class="empty-state">' + emptyArt('supplies') +
+      ${filtered.length ? '' : items.length || orderQuery ? '<p class="table-empty">' + (orderQuery ? 'No orders match “' + escape(orderQuery) + '”.' : orderGroup === 'Archive' ? 'No archived orders. Archive received or cancelled orders to move them here.' : 'No orders in this group.') + '</p>' : '<div class="empty-state">' + emptyArt('supplies') +
         '<h2>No orders yet</h2><p>Request supplies here. Orders move from approval to purchase to receipt, and received orders update stock.</p>' +
         '<button class="primary" data-empty-action="#new-order">' + icon('plus') + ' Request an order</button></div>'}</div>
-      <nav class="pagination" aria-label="Order pages"><button class="subtle" id="previous-page" ${orderPage ? '' : 'disabled'} aria-label="Previous page">‹</button>
-      <span>${orderPage + 1} / ${maxPage + 1}</span><button class="subtle" id="next-page" ${orderPage < maxPage ? '' : 'disabled'} aria-label="Next page">›</button></nav>
+      ${maxPage ? `<nav class="pagination" aria-label="Order pages"><button class="subtle" id="previous-page" ${orderPage ? '' : 'disabled'} aria-label="Previous page">‹</button>
+      <span>${orderPage + 1} / ${maxPage + 1}</span><button class="subtle" id="next-page" ${orderPage < maxPage ? '' : 'disabled'} aria-label="Next page">›</button></nav>` : ''}
       ${order ? orderPanel(order) : ''}`);
     $('#new-order').onclick = () => editOrder();
     $('#toggle-order-archive').onclick = () => {
@@ -362,8 +368,8 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
       ['request', 'vendor', 'quantity', 'unit_cost', 'order_number', 'status', 'date'],
       ...filtered.map((item) => [item.name, item.vendor, item.quantity, item.cost, item.number, item.status, item.date]),
     ]);
-    $('#previous-page').onclick = () => { orderPage--; render(); };
-    $('#next-page').onclick = () => { orderPage++; render(); };
+    if ($('#previous-page')) $('#previous-page').onclick = () => { orderPage--; render(); };
+    if ($('#next-page')) $('#next-page').onclick = () => { orderPage++; render(); };
     $('#order-query').oninput = (event) => {
       orderQuery = event.target.value;
       orderPage = 0;
@@ -420,11 +426,12 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
     };
     const sample = state().samples.find((entry) => entry.id === order.sample);
     return `<aside class="order-detail" aria-label="Order details">
-      <div class="panel-heading"><h2>${escape(order.name)}</h2><button id="close-order" class="icon-button" aria-label="Close order">×</button></div>
-      <p class="muted">Last updated ${escape(order.modified || order.date)}</p>
-      <div class="order-detail-status">${statusBadge(order.status)}
-      ${orderAction(order) ? '<button class="text-button" data-advance="' + escape(order.id) + '">' + orderAction(order) + '</button>' : ''}
-      <button class="text-button" id="edit-order">Edit order</button></div>
+      <div class="panel-heading stacked"><span class="panel-kicker">${icon('box')}Order · updated ${escape(order.modified || order.date)}</span>
+        <div class="table-actions"><button id="close-order" class="icon-button" aria-label="Close order" title="Close">${icon('close')}</button></div>
+        <h1>${escape(order.name)}</h1></div>
+      <div class="order-detail-status">${statusBadge(order.status)}<span class="order-detail-actions">
+      <button class="row-action" id="edit-order">Edit</button>
+      ${orderAction(order) ? '<button class="row-action strong" data-advance="' + escape(order.id) + '">' + orderAction(order) + '</button>' : ''}</span></div>
       ${metadata([['Order no.', order.number], ['Submitted by', orderTitle(order)]])}
       ${item ? '<p>Consumable: <button class="text-button" id="open-order-consumable">' + escape(item.name) + '</button></p>' : ''}
       ${sample ? '<p>Freezer item: <button class="text-button" id="open-order-freezer">' + escape(sample.name) + '</button></p>' : ''}
@@ -670,7 +677,7 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
       <div class="tracker-form-heading"><h1>${tracker ? 'Edit' : 'Track'} ${freezer ? 'freezer' : 'consumable'} item</h1>
         <div class="table-actions"><button type="button" class="subtle" id="cancel-tracker">Cancel</button>
           <button class="primary" type="submit">${tracker ? 'Save tracker' : 'Create tracker'}</button></div></div>
-      <div class="tracker-form-fields">
+      <div class="tracker-form-fields"><p class="muted">${freezer ? 'Count matching freezer items and get an alert when the count drops to the threshold.' : 'Watch a consumable’s quantity and get an alert when it drops to the threshold.'}</p>
         <label>Item name<input name="name" maxlength="150" required list="tracker-names" value="${escape(tracker?.name)}"></label>
         <datalist id="tracker-names">${names.map((name) => '<option value="' + escape(name) + '"></option>').join('')}</datalist>
         <label>Tracking level<select name="scope"><option value="">${freezer ? 'All freezers' : 'All spaces'}</option>
