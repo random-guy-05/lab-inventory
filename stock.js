@@ -93,7 +93,7 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
     if (unit) {
       const categories = data().categories.filter((entry) => entry.unit === unit.id);
       $('#view').innerHTML = `<section class="storage-panel category-list"><div class="storage-heading">
-        ${icon('inventory')}<strong>${escape(unit.name)}</strong><button class="subtle" id="new-category">＋ Add category</button></div>
+        ${icon('inventory')}<strong>${escape(unit.name)}</strong><button class="subtle" id="new-category">${icon('plus')} Add category</button></div>
         <div class="cards category-cards">${categories.map((entry) => {
           const count = data().items.filter((item) => item.category === entry.id).length;
           return '<button class="card category-card" data-place="' + escape(entry.id) + '"><span class="card-icon">' + icon('tube') + '</span><strong>' +
@@ -107,7 +107,7 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
       $('#view').innerHTML = `<div class="space-layout">
         <section class="storage-panel"><div class="storage-heading"><strong>${escape(space.name)}</strong>
           <div class="table-actions map-actions"><button class="subtle" id="edit-layout">${editingLayout ? 'Done' : 'Edit layout'}</button>
-          <button class="subtle" id="new-unit">＋ Add storage</button></div></div>
+          <button class="subtle" id="new-unit">${icon('plus')} Add storage</button></div></div>
           <div class="space-map">${units.map((entry) => `<button ${editingLayout ? 'data-edit-unit' : 'data-place'}="${escape(entry.id)}" class="map-unit ${entry.color}"
             style="--x:${entry.x}%;--y:${entry.y}%;--w:${entry.width}%;--h:${entry.height}%">${escape(entry.name)}</button>`).join('')}</div></section>
         <section class="space-directory"><h2>${escape(space.name)}</h2>
@@ -128,12 +128,12 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
       if (spaceSort === 'Name') spaces.sort((a, b) => a.name.localeCompare(b.name));
       withNav('consumables', `<div class="page-heading"><div><h1>Consumable spaces</h1><p class="muted">Rooms and storage areas, with the supplies kept in each one.</p></div><div class="table-actions">
         <select id="space-sort" aria-label="Sort spaces"><option>Recently created</option><option>Name</option></select>
-        <button class="subtle" id="new-space">＋ New space</button></div></div>
+        <button class="subtle" id="new-space">${icon('plus')} New space</button></div></div>
         <input id="space-search" class="page-search" type="search" aria-label="Find consumables by keyword" placeholder="Find spaces or supplies by name">
         ${spaces.length ? '' : '<div class="empty-state">' + emptyArt('supplies') + '<h2>No storage spaces yet</h2><p>Add a room or storage area, lay out its cabinets and shelves, then track the supplies kept in each one.</p>' +
           '<button class="primary" data-empty-action="#new-space">' + icon('plus') + ' Add your first space</button></div>'}
         <div class="space-cards">${spaces.map((entry) => `<button class="space-card" data-place="${escape(entry.id)}">
-          <span class="space-card-art">${spaceArt(entry)}</span><span>${icon('users')}<strong>${escape(entry.name)}</strong></span></button>`).join('')}</div>
+          <span class="space-card-art">${spaceArt(entry)}</span><span>${icon('location')}<strong>${escape(entry.name)}</strong></span></button>`).join('')}</div>
         <div id="space-results" hidden></div>`);
       $('#new-space').onclick = () => addPlace('space');
       $('#space-sort').value = spaceSort;
@@ -208,7 +208,7 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
     }[activeItemTab];
     const contributors = new Set([category.createdBy, ...items.map((entry) => entry.createdBy)].filter(Boolean)).size;
     $('#view').innerHTML = `<div class="category-layout">
-      <section><div class="table-actions"><button class="subtle" id="new-item">＋ New item</button>
+      <section><div class="table-actions"><button class="subtle" id="new-item">${icon('plus')} New item</button>
       <button class="subtle" id="export-items">Export to CSV</button><button class="subtle" id="export-stock-excel">Export Excel</button><button class="subtle" id="import-items">Import</button></div>
       <div class="table-frame"><table class="list-table">
       <thead><tr>${[['id', 'ID'], ['name', 'Item'], ['unit', 'Unit'], ['quantity', 'Qty']].map(([key, title]) =>
@@ -218,7 +218,7 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
         ${escape(entry.name)}</button></td><td>${escape(entry.unit || '—')}</td><td>${entry.quantity}</td></tr>`).join('')}</tbody></table></div></section>
       <aside class="details ${item ? 'item-shell' : ''}">${item ? `<section class="item-panel">
         <div class="panel-heading stacked"><span class="panel-kicker">${icon('tube')}Consumable · ${escape(category.name)}</span>
-          <div class="table-actions"><button class="icon-button" id="edit-stock" aria-label="Edit item" title="Edit item">${icon('more')}</button></div>
+          <div class="table-actions"><button class="icon-button" id="edit-stock" aria-label="Edit item" title="Edit item">${icon('edit')}</button></div>
           <h1>${escape(item.name)}</h1></div>
         <nav class="item-tabs" aria-label="Consumable sections">${tabs.map((tab) => '<button data-stock-tab="' + tab + '" aria-pressed="' +
           (activeItemTab === tab) + '">' + tab + '</button>').join('')}</nav><div class="item-content">${itemContent}</div></section>`
@@ -614,13 +614,13 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
       ${visible.length ? `<div class="order-table"><table class="list-table tracker-table">
         <thead><tr><th><span class="visually-hidden">Expand</span></th><th>Item</th><th>Tracking level</th><th>Status</th><th>Quantity</th><th>Alert at</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody>${visible.map((item) => `<tr class="${expandedTracker === item.id ? 'expanded' : ''}"><td><button class="tool chevron" data-tracker-expand="${escape(item.id)}" aria-label="Show records for ${escape(item.name)}"
-          aria-expanded="${expandedTracker === item.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></td>
+          aria-expanded="${expandedTracker === item.id}">${icon('expand')}</button></td>
           <td><button class="row-button" data-tracker-expand="${escape(item.id)}">${escape(item.name)}</button><small>${item.records.length} ${item.records.length === 1 ? 'record' : 'records'}</small></td>
           <td>${escape(item.scopeName)}</td><td><span class="pill ${tone(item.status)}">${item.status}</span></td>
           <td><div class="qty-cell"><b>${item.quantity}</b>${meter(item)}</div></td><td>${item.minimum}</td>
           <td class="row-actions">${consumable && ['Running low', 'Out of stock'].includes(item.status) && item.records[0] && member()?.role !== 'viewer'
             ? '<button class="row-action strong" data-reorder="' + escape(item.records[0].id) + '">Reorder</button>' : ''}
-            ${member()?.role !== 'viewer' ? '<button class="icon-button" data-edit-tracker="' + escape(item.id) + '" aria-label="Edit tracker for ' + escape(item.name) + '" title="Edit tracker">' + icon('more') + '</button>' : ''}</td></tr>
+            ${member()?.role !== 'viewer' ? '<button class="icon-button" data-edit-tracker="' + escape(item.id) + '" aria-label="Edit tracker for ' + escape(item.name) + '" title="Edit tracker">' + icon('edit') + '</button>' : ''}</td></tr>
           ${expandedTracker === item.id ? '<tr class="tracker-records"><td></td><td colspan="6">' + recordRows(item) + '</td></tr>' : ''}`).join('')}</tbody></table></div>`
       : `<div class="empty-state"><h2>${trackerQuery ? 'No matching trackers' : 'No trackers yet'}</h2><p>${trackerQuery ? 'Try a different item name.'
         : 'Track a ' + (consumable ? 'consumable' : 'freezer item') + ' to get alerted when its count drops to a threshold you set.'}</p>

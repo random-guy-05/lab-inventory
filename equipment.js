@@ -57,7 +57,7 @@ export function createEquipment({ $, icon, escape, state, commit, render, showFo
     $('#view').innerHTML = `<div class="core-shell">
       <aside class="inventory-nav" aria-label="Core navigation"><h1>Core</h1>
         ${tabs.map((name) => '<button data-core-tab="' + name + '" aria-current="' + (name === tab ? 'page' : 'false') +
-          '">' + icon({ Equipment: 'equipment', Schedule: 'calendar', Waitlist: 'history', Training: 'users', Charges: 'chart' }[name]) + escape(name) + '</button>').join('')}</aside>
+          '">' + icon({ Equipment: 'equipment', Schedule: 'calendar', Waitlist: 'waitlist', Training: 'training', Charges: 'charges' }[name]) + escape(name) + '</button>').join('')}</aside>
       <section class="core-main">${content}</section>
     </div>`;
     document.querySelectorAll('[data-core-tab]').forEach((button) => {
@@ -80,7 +80,7 @@ export function createEquipment({ $, icon, escape, state, commit, render, showFo
   function catalogView() {
     const items = catalogItems();
     return `<div class="page-heading core-heading"><div><h1>Equipment</h1><span class="muted">${items.length} instruments</span></div>
-      ${manager() ? '<button class="primary" id="new-equipment">＋ New equipment</button>' : ''}</div>
+      ${manager() ? '<button class="primary" id="new-equipment">' + icon('plus') + ' New equipment</button>' : ''}</div>
       <div class="table-actions core-filters"><input type="search" id="equipment-query" aria-label="Search equipment"
       placeholder="Search equipment" value="${escape(query)}"><select id="equipment-site" aria-label="Filter site">
       <option value="">All sites</option>${[...new Set(data().instruments.map((item) => item.site))].filter(Boolean).sort().map((name) =>
@@ -120,9 +120,9 @@ export function createEquipment({ $, icon, escape, state, commit, render, showFo
     const trained = activeTraining(data(), item.id, me(), new Date().toISOString());
     const request = data().training.some((record) => record.instrument === item.id && record.user === me() && record.status === 'Requested');
     const canReserve = editor() && (!item.trainingRequired || trained);
-    return `<div class="page-heading core-heading"><div><h1>${escape(item.name)}</h1>
-      <span class="muted">${escape([item.model, item.site].filter(Boolean).join(' · '))}</span></div>
-      <div class="table-actions">${canReserve ? '<button class="primary" id="book-equipment">＋ Reserve</button>' : ''}
+    return `<div class="page-heading core-heading"><div class="instrument-heading"><span class="instrument-thumbnail">${instrumentArt(item)}</span><div><h1>${escape(item.name)}</h1>
+      <span class="muted">${escape([item.model, item.site].filter(Boolean).join(' · '))}</span></div></div>
+      <div class="table-actions">${canReserve ? '<button class="primary" id="book-equipment">' + icon('plus') + ' Reserve</button>' : ''}
         ${editor() && item.trainingRequired && !trained ? '<button class="primary" id="request-core-training" ' +
           (request ? 'disabled' : '') + '>' + (request ? 'Training requested' : 'Request training') + '</button>' : ''}
       </div></div>
@@ -139,7 +139,7 @@ export function createEquipment({ $, icon, escape, state, commit, render, showFo
         detailTab === 'Schedule' ? `<section class="core-panel"><h2>Scheduled reservations</h2>
         ${bookingTable(data().bookings.filter((booking) => booking.instrument === item.id && reservingStatuses.includes(booking.status)))}
         <button class="subtle" id="open-core-schedule">Open schedule</button></section>` :
-        `<section class="core-panel"><div class="inline-heading"><h2>Units</h2>${manager() ? '<button class="subtle" id="new-unit">＋ Add unit</button>' : ''}</div>
+        `<section class="core-panel"><div class="inline-heading"><h2>Units</h2>${manager() ? '<button class="subtle" id="new-unit">' + icon('plus') + ' Add unit</button>' : ''}</div>
         <table class="list-table"><thead><tr><th>Unit</th><th>Location</th><th>Status</th>${manager() ? '<th></th>' : ''}</tr></thead>
         <tbody>${item.units.map((unit) => `<tr><td>${escape(unit.name)}</td><td>${escape(unit.location)}</td>
           <td><span class="pill ${unit.status === 'Available' ? 'ok' : 'pending'}">${escape(unit.status)}</span></td>${manager() ? '<td><button class="text-button" data-edit-unit="' +
@@ -313,7 +313,7 @@ export function createEquipment({ $, icon, escape, state, commit, render, showFo
               '" title="' + escape(dateFormat.format(new Date(booking.start)) + ' · ' + booking.user) + '">' + escape(booking.user) + '</button>').join('') +
               (canBook && addDays(date, 1) > new Date() ? '<button class="schedule-slot" data-book-unit="' + escape(unit.id) +
                 '" data-book-item="' + escape(item.id) + '" data-book-date="' + calendarDate(date) + '" aria-label="Reserve ' +
-                escape(item.name + ' ' + unit.name + ' on ' + weekdayFormat.format(date)) + '">＋</button>' : '') + '</td>';
+                escape(item.name + ' ' + unit.name + ' on ' + weekdayFormat.format(date)) + '">' + icon('plus') + '</button>' : '') + '</td>';
           }).join('')}</tr>`;
         })).join('')}</tbody></table></div>
       <h2 class="schedule-heading">Reservations</h2>${bookingTable(visibleBookings)}`;

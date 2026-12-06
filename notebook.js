@@ -248,34 +248,33 @@ export function createNotebook({
       ${sidePanel ? panel(entry, writing) : ''}`;
   }
   function documentBody(entry, writing) {
-    const glyph = (path) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
     const mac = /Mac|iPhone|iPad/.test(navigator.platform);
     const key = (letter) => (mac ? '⌘' : 'Ctrl+') + letter;
     const groups = [
-      [['undo', 'Undo', key('Z'), '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'],
-        ['redo', 'Redo', key('Shift+Z'), '<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>']],
-      [['bold', 'Bold', key('B'), '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>'],
-        ['italic', 'Italic', key('I'), '<path d="M14 5h-4M14 19h-4M14 5l-4 14"/>'],
-        ['underline', 'Underline', key('U'), '<path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/>'],
-        ['strikeThrough', 'Strikethrough', '', '<path d="M5 12h14M16 7a4 3 0 0 0-4-2c-2.5 0-4 1.3-4 3 0 1.4 1 2.3 3 3M8 17a4 3 0 0 0 4 2c2.5 0 4-1.3 4-3"/>'],
-        ['superscript', 'Superscript', '', '<path d="m4 19 7-8M4 11l7 8M17 4h3l-3 4h3"/>'],
-        ['subscript', 'Subscript', '', '<path d="m4 5 7 8M4 13l7-8M17 16h3l-3 4h3"/>']],
-      [['insertUnorderedList', 'Bulleted list', '', '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>'],
-        ['insertOrderedList', 'Numbered list', '', '<path d="M10 6h10M10 12h10M10 18h10M4 4h1v4M4 8h2M4 14.5a1 1 0 0 1 2 0c0 .8-2 1.5-2 3.5h2"/>'],
-        ['insertHorizontalRule', 'Divider', '', '<path d="M3 12h18"/>'],
-        ['removeFormat', 'Clear formatting', '', '<path d="M6 5h12M12 5l-3 14M4 20 20 4"/>']],
+      [['undo', 'Undo', key('Z')],
+        ['redo', 'Redo', key('Shift+Z')]],
+      [['bold', 'Bold', key('B')],
+        ['italic', 'Italic', key('I')],
+        ['underline', 'Underline', key('U')],
+        ['strikeThrough', 'Strikethrough', ''],
+        ['superscript', 'Superscript', ''],
+        ['subscript', 'Subscript', '']],
+      [['insertUnorderedList', 'Bulleted list', ''],
+        ['insertOrderedList', 'Numbered list', ''],
+        ['insertHorizontalRule', 'Divider', ''],
+        ['removeFormat', 'Clear formatting', '']],
     ];
-    const toolbar = groups.map((group) => '<div class="tool-group">' + group.map(([command, label, shortcut, path]) =>
+    const toolbar = groups.map((group) => '<div class="tool-group">' + group.map(([command, label, shortcut]) =>
       '<button type="button" class="tool" data-command="' + command + '" title="' + label + (shortcut ? ' (' + shortcut + ')' : '') +
-      '" aria-label="' + label + '" aria-pressed="false">' + glyph(path) + '</button>').join('') + '</div>').join('');
+      '" aria-label="' + label + '" aria-pressed="false">' + icon(command) + '</button>').join('') + '</div>').join('');
     return `<div class="notebook-format" aria-label="Document formatting">
       ${writing ? `<select id="notebook-style" aria-label="Text style">
         <option value="p">Normal text</option><option value="h2">Heading</option><option value="h3">Subheading</option>
         <option value="blockquote">Quote</option><option value="pre">Code</option></select>
         ${toolbar}
         <div class="tool-group">
-          <button type="button" class="tool labelled" id="notebook-table" title="Insert table">${glyph('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>')}Table</button>
-          <button type="button" class="tool labelled" id="insert-notebook-protocol" title="Insert a published protocol">${glyph('<path d="M9 3h6l1 3H8z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 11h6M9 15h4"/>')}Protocol</button>
+          <button type="button" class="tool labelled" id="notebook-table" title="Insert table">${icon('table')}Table</button>
+          <button type="button" class="tool labelled" id="insert-notebook-protocol" title="Insert a published protocol">${icon('protocol')}Protocol</button>
         </div>` : '<span class="notebook-readonly">' + (entry.deleted ? 'Deleted document · read only' : 'Read only') + '</span>'}
       <label class="notebook-zoom"><span class="visually-hidden">Zoom</span><select id="notebook-zoom" aria-label="Zoom">
         ${[75, 90, 100, 110, 125, 150].map((value) => '<option' + (zoom === value ? ' selected' : '') + ' value="' + value + '">' + value + '%</option>').join('')}</select></label>
@@ -312,7 +311,7 @@ export function createNotebook({
   function renderSection(entry, writing) {
     if (section === 'Materials') {
       return '<div class="notebook-section"><div class="inline-heading"><h2>Materials</h2>' +
-        (writing ? '<button class="subtle" id="add-notebook-material">＋ Link inventory item</button>' : '') + '</div>' +
+        (writing ? '<button class="subtle" id="add-notebook-material">' + icon('plus') + ' Link inventory item</button>' : '') + '</div>' +
         (entry.materials.length ? '<div class="notebook-materials">' + materialLinks(entry) + '</div>' :
           '<p class="muted">No inventory items are linked.</p>') +
         (writing && entry.materials.length ? '<button class="subtle" id="unlink-notebook-material">Remove linked item</button>' : '') + '</div>';
@@ -333,9 +332,9 @@ export function createNotebook({
     const comments = sidePanel === 'comments';
     return `<aside class="notebook-side-panel" aria-label="${comments ? 'Comments' : 'Version history'}">
       <div class="inline-heading"><h2>${comments ? 'Comments' : 'Version history'}</h2><button type="button"
-        class="icon-button" id="close-notebook-panel" aria-label="Close panel">×</button></div>
+        class="icon-button" id="close-notebook-panel" aria-label="Close panel">${icon('close')}</button></div>
       ${comments ? `
-        ${writing ? '<button class="subtle" id="add-notebook-comment">＋ Add comment</button>' : ''}
+        ${writing ? '<button class="subtle" id="add-notebook-comment">' + icon('plus') + ' Add comment</button>' : ''}
         ${entry.comments.length ? entry.comments.map((comment) => `<article class="notebook-comment">
           <strong>${escape(comment.author)}</strong><small>${escape(comment.date.slice(0, 10))}</small>
           ${comment.quote ? '<blockquote>' + escape(comment.quote) + '</blockquote>' : ''}

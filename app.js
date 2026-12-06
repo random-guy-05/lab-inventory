@@ -18,33 +18,8 @@ import { installTooltips } from './tooltip.js';
 import { defaultStock } from './stock-data.js';
 import { equipmentSeed } from './equipment-data.js';
 
-const icons = {
-  bookmark: 'M6 3h12v18l-6-4-6 4z',
-  equipment: 'M3.5 21h17 M12.5 21c4.2-.4 7-3.7 7-7.6 0-3.1-1.9-5.6-4.8-6.6 M6.8 4.3L10.6 2.5l4.6 9.6-3.8 1.8z M13.3 13l1.2 2.6 M5.5 17.5h8.5',
-  calendar: 'M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M7 14h3 M14 14h3 M7 17h3',
-  chart: 'M3 3v18h18 M7 17v-5 M12 17V7 M17 17v-8',
-  document: 'M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h8',
-  folder: 'M3 5h7l2 3h9v12H3z',
-  archive: 'M3 3h18v5H3z M5 8h14v13H5z M10 12h4',
-  comment: 'M3 3h18v13H9l-6 5z M7 8h10 M7 12h7',
-  bell: 'M18 8a6 6 0 0 0-12 0v5l-2 3h16l-2-3z M10 20h4',
-  home: 'M3 10l9-7 9 7v10h-6v-6H9v6H3z',
-  inventory: 'M3 4h18v16H3z M3 9h18 M9 14h6',
-  history: 'M3 12a9 9 0 1 1 3 7 M3 5v7h7 M12 7v6l4 2',
-  plus: 'M12 7v10 M7 12h10 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',
-  search: 'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M15 15l6 6',
-  settings: 'M4 7h10 M18 7h2 M4 17h4 M12 17h8 M14 5v4 M8 15v4',
-  close: 'M6 6l12 12 M18 6L6 18',
-  download: 'M12 3v12m-5-5 5 5 5-5 M4 16v5h16v-5',
-  upload: 'M12 16V4m-5 5 5-5 5 5 M4 16v5h16v-5',
-  tube: 'M8 3h8v3H8z M9 6v12a3 3 0 0 0 6 0V6 M9 12h6',
-  users: 'M3 21v-2a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v2 M19 15a4 4 0 0 1 3 4v2 M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M17 3a4 4 0 0 1 0 8',
-  barcode: 'M3 5v14 M7 5v14 M10 5v14 M15 5v14 M18 5v14 M21 5v14',
-  more: 'M5 12h.01 M12 12h.01 M19 12h.01',
-  freezer: 'M5 2h14v20H5z M5 10h14 M8 6h2 M8 14h2',
-  box: 'M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10',
-};
-const icon = (name) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + icons[name] + '"/></svg>';
+const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="assets/icons.svg#${encodeURIComponent(name)}"/></svg>`;
 const $ = (selector) => document.querySelector(selector);
 const escape = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -239,7 +214,7 @@ function renderBox(box) {
     <button data-action="move" ${chosen.length ? '' : 'disabled'}>Move to</button>
     <button data-action="barcode" ${chosen.some((item) => barcode(item.id)) ? '' : 'disabled'}>Generate Barcode</button>
     <button data-action="archive" ${chosen.length ? '' : 'disabled'}>Archive</button>
-    ${selection.size === 1 && !sample ? '<button data-action="edit" class="primary-action">＋ Add sample</button>' : ''}
+    ${selection.size === 1 && !sample ? '<button data-action="edit" class="primary-action">' + icon('plus') + ' Add sample</button>' : ''}
     <button data-action="clear" class="clear-selection" aria-label="Clear selection" title="Clear selection">Clear</button>` : `
     <button class="subtle" data-action="import">Import items</button>
     <button class="subtle" data-action="restore">Restore items</button>
@@ -416,7 +391,7 @@ function itemPanel(sample) {
     <div class="panel-heading stacked"><span class="panel-kicker">${icon('tube')}${escape(sample.type || 'Item')} · ${escape(displayPosition(node(sample.box), sample.position))}</span>
       <div class="table-actions"><button class="icon-button" id="follow-inventory" data-action="follow-item" aria-label="Follow sample"
         data-follow-kind="samples" data-follow-id="${escape(sample.id)}" title="Follow sample updates">${icon('bell')}</button>
-      <button class="icon-button" data-action="edit" aria-label="Edit sample" title="Edit sample">${icon('more')}</button></div>
+      <button class="icon-button" data-action="edit" aria-label="Edit sample" title="Edit sample">${icon('edit')}</button></div>
       <h1>${escape(sample.name)}</h1></div>
     <nav class="item-tabs" aria-label="Item sections">${tabs.map((tab) =>
       '<button data-tab="' + tab + '" aria-pressed="' + (tab === detailTab) + '">' + tab + '</button>').join('')}</nav>
@@ -440,7 +415,7 @@ function metadata(pairs) {
 function inventoryNav(active) {
   const views = [
     ['freezers', 'Freezers', 'freezer'], ['consumables', 'Consumables', 'tube'],
-    ['orders', 'Orders', 'box'], ['stock', 'Stock tracker', 'inventory'], ['repository', 'Repository', 'history'],
+    ['orders', 'Orders', 'orders'], ['stock', 'Stock tracker', 'stock'], ['repository', 'Repository', 'repository'],
   ];
   return '<aside class="inventory-nav"><h1>Inventory</h1>' + views.map(([view, title, glyph]) =>
     '<button data-inventory-view="' + view + '" aria-current="' + (view === active ? 'page' : 'false') + '">' +
@@ -458,7 +433,7 @@ function renderContainers(current) {
         <div class="page-heading"><div><h1>Freezers</h1><p class="muted">${children('').length} ${children('').length === 1 ? 'freezer' : 'freezers'} · ${state.samples.length} ${state.samples.length === 1 ? 'item' : 'items'} stored</p></div><div class="table-actions">
           <button class="subtle" id="sample-item-types">Item types</button>
           <button class="subtle" id="export-freezers-excel">Export Excel</button>
-          <button class="subtle" id="add-freezer">＋ New freezer</button></div></div>
+          <button class="subtle" id="add-freezer">${icon('plus')} New freezer</button></div></div>
         ${children('').length ? '<input id="find-freezers" class="page-search" type="search" aria-label="Find freezers" placeholder="Find freezers by name">' : ''}
         ${bookmarkedBoxes.some((id) => node(id)?.type === 'Box') ? '<section class="bookmarked-boxes"><h2>Bookmarked boxes</h2>' +
           bookmarkedBoxes.map(node).filter((entry) => entry?.type === 'Box').map((entry) => '<button class="subtle" data-container="' +
@@ -466,7 +441,7 @@ function renderContainers(current) {
         ${children('').length ? '' : '<div class="empty-state">' + emptyArt('freezer') + '<h2>No freezers yet</h2><p>Add a freezer, then shelves, racks, and boxes inside it. Each box gets a position map for its samples.</p>' +
           '<button class="primary" data-empty-action="#add-freezer">' + icon('plus') + ' Add your first freezer</button></div>'}
         <div class="cards freezer-cards">${children('').map((entry) =>
-          `<button class="card" data-container="${escape(entry.id)}"><span class="freezer-card-art">${freezerArt(entry)}</span>
+          `<button class="card" data-container="${escape(entry.id)}"><span class="freezer-card-art">${freezerArt()}</span>
             <span><strong>${escape(entry.name)}</strong><small>${escape(entry.description || 'Freezer')}</small></span></button>`).join('')}</div>
       </section></div>`;
     $('#sample-item-types').onclick = () => openSampleTypes({
@@ -496,12 +471,12 @@ function renderContainers(current) {
     $('#view').innerHTML = `<div class="storage-layout">
       <section class="storage-panel">
         <div class="storage-heading">${icon('freezer')}<strong>${escape(freezer.name)}<small>${escape(freezer.description || 'Freezer')}</small></strong>
-          <button class="subtle" data-add-storage="${escape(freezer.id)}" data-kind="Shelf">＋ Add shelf</button>
+          <button class="subtle" data-add-storage="${escape(freezer.id)}" data-kind="Shelf">${icon('plus')} Add shelf</button>
           <button class="icon-button" data-export-storage="${escape(freezer.id)}" aria-label="Export freezer CSV">${icon('download')}</button></div>
         <div class="shelves">${children(freezer.id).map((entry) => `
           <div class="shelf-section">
             <div class="shelf-heading"><button class="icon-button" data-container="${escape(entry.id)}">${escape(entry.name)}</button>
-              <button class="subtle" data-add-storage="${escape(entry.id)}" data-kind="Rack">＋ Add storage</button>
+              <button class="subtle" data-add-storage="${escape(entry.id)}" data-kind="Rack">${icon('plus')} Add storage</button>
               <button class="icon-button" data-export-storage="${escape(entry.id)}" aria-label="Export shelf ${escape(entry.name)} CSV">${icon('download')}</button>
               <button class="icon-button" data-move-storage="${escape(entry.id)}" aria-label="Move shelf ${escape(entry.name)}">${icon('more')}</button></div>
             <div class="rack-cards">${children(entry.id).map((item) =>
@@ -512,7 +487,7 @@ function renderContainers(current) {
           </div>`).join('')}</div>
       </section>
       ${rack ? `<section class="storage-panel rack-panel"><div class="storage-heading">${icon('inventory')}<strong>${escape(rack.name)}</strong>
-          <button class="subtle" data-add-storage="${escape(rack.id)}" data-kind="Box">＋ Add box</button>
+          <button class="subtle" data-add-storage="${escape(rack.id)}" data-kind="Box">${icon('plus')} Add box</button>
           <button class="icon-button" data-export-storage="${escape(rack.id)}" aria-label="Export rack CSV">${icon('download')}</button>
           <button class="icon-button" data-move-storage="${escape(rack.id)}" aria-label="Move rack ${escape(rack.name)}">${icon('more')}</button></div>
         <div class="box-cards">${children(rack.id).map((item) => {
@@ -1199,16 +1174,11 @@ const workspace = createWorkspaceClient({
     alerts.initialize();
   },
 });
-const themeIcons = {
-  system: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
-  light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  dark: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-};
 function drawThemeButton() {
   const choice = window.labTheme?.choice() ?? 'system';
   const next = { system: 'light', light: 'dark', dark: 'system' }[choice];
   const button = $('#theme-button');
-  button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + themeIcons[choice] + '</svg>';
+  button.innerHTML = icon(choice);
   const label = 'Theme: ' + choice + '. Switch to ' + next;
   button.setAttribute('aria-label', label);
   button.title = label;

@@ -12,7 +12,7 @@
   };
 
   // Elements that are dark in both themes keep their colors.
-  const keep = /\.rail|auth-showcase|preview-|\.chip-|brand-mark|auth-points|#notice/;
+  const keep = /\.rail|auth-showcase|auth-card \.auth-brand-compact|brand-mark|auth-points|#notice/;
   const custom = { '--line': 'border', '--muted': 'text', '--panel': 'background', '--blue': 'text' };
 
   function hsl([r, g, b]) {
@@ -112,7 +112,6 @@
       try { css += convert(sheet.cssRules); } catch { /* Cross-origin font sheets have no readable rules. */ }
     }
     css += ':root[data-theme="dark"] .art { filter: brightness(.92) saturate(.9); }\n' +
-      ':root[data-theme="dark"] .empty-art { filter: brightness(.62) saturate(.85) contrast(1.05); }\n' +
       ':root[data-theme="dark"] .well:not(.empty) { background: color-mix(in srgb, var(--tc, var(--t-other)) 22%, #171a2c); border-color: color-mix(in srgb, var(--tc, var(--t-other)) 45%, #171a2c); color: #e8eaf6; }\n' +
       ':root[data-theme="dark"] .well:not(.empty):hover { background: color-mix(in srgb, var(--tc, var(--t-other)) 32%, #171a2c); }\n';
     let style = document.getElementById('dark-theme');

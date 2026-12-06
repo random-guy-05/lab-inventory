@@ -80,24 +80,11 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
   }
 
   function showcase() {
-    const wells = Array.from({ length: 48 }, (_, index) => {
-      const state = [3, 9, 17, 22, 30, 41].includes(index) ? 'empty' : index === 20 ? 'selected' : [12, 35].includes(index) ? 'flag' : '';
-      return '<i class="' + state + '"></i>';
-    }).join('');
     return `<aside class="auth-showcase" aria-hidden="true">
       <div class="auth-brand">${brandMark(34)}<span>Lab Inventory</span></div>
       <div class="auth-pitch">
         <h2>Every sample, reagent, and instrument in one place.</h2>
         <p>Freezer maps, consumables, orders, notebooks, and equipment booking for your whole lab.</p>
-      </div>
-      <div class="auth-preview">
-        <div class="preview-box">
-          <div class="preview-head"><strong>Reference Samples · Batch A</strong><span>Rack A · Shelf 1</span></div>
-          <div class="preview-grid">${wells}</div>
-          <div class="preview-foot"><span><b></b>Stored</span><span><b class="flag"></b>Expiring</span><span><b class="empty"></b>Open</span></div>
-        </div>
-        <div class="preview-chip chip-temp"><span class="dot"></span><div><strong>−80 °C</strong><small>Research Freezer · stable</small></div></div>
-        <div class="preview-chip chip-stock"><span class="dot warn"></span><div><strong>Weigh boats</strong><small>1 pack left · reorder</small></div></div>
       </div>
       <ul class="auth-points"><li>Invite your team with a link, as editors or viewers</li><li>Full activity history on every change</li><li>Works in any browser, with nothing to install</li></ul>
     </aside>`;

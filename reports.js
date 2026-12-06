@@ -68,7 +68,7 @@ export function createReports({ $, escape, icon, state, notebook, commit, render
   }
   function indexView() {
     return `<section class="report-list"><div class="page-heading"><h1>Reports</h1>
-      ${editable() ? '<button class="primary" id="new-report">＋ New report</button>' : ''}</div>
+      ${editable() ? '<button class="primary" id="new-report">' + icon('plus') + ' New report</button>' : ''}</div>
       ${list().length ? `<table class="list-table"><thead><tr><th>Name</th><th>Created by</th><th>Created on</th><th>Documents</th></tr></thead>
       <tbody>${list().map((report) => `<tr><td><button class="row-button" data-report-open="${escape(report.id)}">
       ${icon('document')} ${escape(report.title)}</button></td><td>${escape(report.author)}</td><td>${escape(report.date.slice(0, 10))}</td>
