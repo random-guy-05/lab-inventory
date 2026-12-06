@@ -331,6 +331,7 @@ main:has(.tracker-form) { padding: 0; }
 .rail .workspace { flex: 0 0 34px; width: 34px; margin-top: 0; font-size: 14px; }
 .rail button { flex-shrink: 0; border-radius: 7px; padding: 11px 3px; gap: 5px; font-size: 9px; line-height: 1.15; }
 .rail button > span svg { width: 18px; height: 18px; }
+.rail button[data-view="dashboard"] > span svg.brand-mark { width: 24px; height: 24px; }
 .rail button[data-view] { margin-block: 2px; }
 .rail button.active { background: #ffffff25; }
 .rail .account { padding: 9px 3px; }
