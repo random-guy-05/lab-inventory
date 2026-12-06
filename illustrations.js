@@ -44,8 +44,9 @@ export function freezerArt() {
   return image('instruments/freezer', 800, 375);
 }
 
-export function brandMark(size = 32) {
-  return `<img class="brand-mark" width="${size}" height="${size}" src="assets/brand.svg" alt="">`;
+export function brandMark(size = 32, variant = 'light') {
+  const file = variant === 'dark' ? 'brand-dark.svg' : 'brand.svg';
+  return `<img class="brand-mark" width="${size}" height="${size}" src="assets/${file}" alt="">`;
 }
 
 export function emptyArt(kind = 'document') {

@@ -81,7 +81,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
 
   function showcase() {
     return `<aside class="auth-showcase" aria-hidden="true">
-      <div class="auth-brand">${brandMark(34)}<span>96well</span></div>
+      <div class="auth-brand">${brandMark(34, 'dark')}<span>96well</span></div>
       <div class="auth-pitch">
         <h2>Every sample, reagent, and instrument in one place.</h2>
         <p>Freezer maps, consumables, orders, notebooks, and equipment booking for your whole lab.</p>
