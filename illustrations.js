@@ -45,8 +45,12 @@ export function freezerArt() {
 }
 
 export function brandMark(size = 32, variant = 'light') {
-  const file = variant === 'dark' ? 'brand-dark.svg' : 'brand.svg';
-  return `<img class="brand-mark" width="${size}" height="${size}" src="assets/${file}" alt="">`;
+  const accent = variant === 'dark' ? '#34d399' : '#10b981';
+  return `<svg class="brand-mark" width="${size}" height="${size}" style="width:${size}px;height:${size}px" viewBox="0 0 64 64" aria-hidden="true">` +
+    `<circle cx="18.5" cy="18.5" r="10.8" fill="${accent}"/>` +
+    `<circle cx="45.5" cy="18.5" r="9.1" fill="none" stroke="currentColor" stroke-width="3.4"/>` +
+    `<circle cx="18.5" cy="45.5" r="9.1" fill="none" stroke="currentColor" stroke-width="3.4"/>` +
+    `<circle cx="45.5" cy="45.5" r="10.8" fill="currentColor"/></svg>`;
 }
 
 export function emptyArt(kind = 'document') {

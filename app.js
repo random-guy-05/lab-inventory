@@ -1156,9 +1156,6 @@ const workspace = createWorkspaceClient({
     const member = workspace.member();
     document.body.dataset.layout = 'workspace';
     document.title = workspace.labName() + ' · 96well';
-    $('#brand-home').title = workspace.labName() + ' · Dashboard';
-    $('#brand-home').innerHTML = brandMark(34, 'dark');
-    $('#brand-home').onclick = () => navigate('dashboard');
     const account = $('#workspace-account');
     account.disabled = false;
     account.onclick = () => member ? workspace.account() : workspace.openSignIn();

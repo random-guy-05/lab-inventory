@@ -26,7 +26,7 @@ svg { width: 17px; height: 17px; vertical-align: middle; }
   position: fixed; inset: 0 auto 0 0; width: 50px; background: var(--navy);
   display: flex; flex-direction: column; align-items: center; color: white; z-index: 2;
 }
-.workspace { display: grid; place-items: center; background: #92aaff; width: 29px; height: 29px; margin-top: 10px; border-radius: 6px; font-weight: 700; }
+.workspace { display: grid; place-items: center; background-color: transparent; width: 29px; height: 29px; margin-top: 10px; border-radius: 6px; font-weight: 700; }
 .rail hr { width: 29px; margin: 10px 0 6px; border: 0; border-top: 1px solid #ffffff60; }
 .rail button { width: 100%; border: 0; background: transparent; color: #b5c2f0; font-size: 8px; padding: 10px 0; display: grid; justify-items: center; gap: 5px; }
 .rail button.active, .rail button:hover { color: white; background: #ffffff0f; }
@@ -629,9 +629,10 @@ body:is([data-layout=loading], [data-layout=auth]) #view { margin: 0; padding: 0
 
 /* ---------- Brand, rail, and account ---------- */
 .rail { background: linear-gradient(180deg, #0b1764, #081250); }
-.rail .workspace { background: none; border: 0; padding: 0; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 8px; }
-.rail .workspace:hover { background: none; filter: brightness(1.08); }
-.rail .workspace .brand-mark { display: block; width: 28px; height: 28px; }
+.rail .workspace { background: transparent; background-color: transparent; border: 0; padding: 0; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 8px; color: #ffffff; }
+.rail .workspace:hover { background: transparent; background-color: transparent; filter: brightness(1.08); }
+.brand-mark { display: block; flex: 0 0 auto; }
+.rail .workspace .brand-mark { width: 28px; height: 28px; }
 .rail .account b { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%; background: linear-gradient(135deg, #7ff0d8, #3fc6a8); color: #06302a; font-size: 10.5px; letter-spacing: .02em; }
 .rail .account.signed-out b { background: #ffffff1f; color: #dfe5ff; }
 .rail .account.signed-out b svg { width: 15px; height: 15px; }

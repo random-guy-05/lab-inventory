@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="description" content="Freezer maps, consumables, orders, notebooks, and equipment booking for your whole lab.">
 <title>96well</title>
-<link rel="icon" href="assets/brand.svg" type="image/svg+xml">
+<link rel="icon" href="assets/brand.svg?v=3" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
 <script src="vendor/supabase.js"></script>
@@ -14,9 +14,7 @@
 </head>
 <body data-layout="loading">
 <aside class="rail" aria-label="Main navigation">
-  <button class="workspace" id="brand-home" title="96well · Dashboard" aria-label="96well dashboard"></button>
-  <hr>
-  <button data-view="dashboard"><span data-icon="home"></span>Dashboard</button>
+  <button data-view="dashboard"><span><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="18.5" cy="18.5" r="10.8" fill="#34d399"/><circle cx="45.5" cy="18.5" r="9.1" fill="none" stroke="currentColor" stroke-width="4.2"/><circle cx="18.5" cy="45.5" r="9.1" fill="none" stroke="currentColor" stroke-width="4.2"/><circle cx="45.5" cy="45.5" r="10.8" fill="currentColor"/></svg></span>Dashboard</button>
   <button data-view="notebook"><span data-icon="notebook"></span>Notebook</button>
   <button data-view="freezers" class="active"><span data-icon="inventory"></span>Inventory</button>
   <button data-view="core"><span data-icon="equipment"></span>Core</button>
