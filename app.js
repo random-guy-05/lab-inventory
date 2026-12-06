@@ -456,7 +456,7 @@ function renderContainers(current) {
         return commit({ ...state, itemTypes }, message);
       },
     });
-    $('#export-freezers-excel').onclick = () => exportSampleRows(state.samples, 'lab-inventory.xlsx');
+    $('#export-freezers-excel').onclick = () => exportSampleRows(state.samples, '96well-inventory.xlsx');
     $('#add-freezer').onclick = () => addContainer('', 'Freezer');
     if ($('#find-freezers')) $('#find-freezers').oninput = (event) => {
       document.querySelectorAll('[data-container]').forEach((button) => {
@@ -984,7 +984,7 @@ function openSearch() {
   input.oninput();
   dialog.showModal();
 }
-function exportCsv() { exportSampleRows(state.samples, 'lab-inventory.csv'); }
+function exportCsv() { exportSampleRows(state.samples, '96well-inventory.csv'); }
 function exportSampleRows(samples, filename) {
   const rows = samples.map((sample) => [
     sample.id, ...path(sample.box).map((entry) => entry.name), displayPosition(node(sample.box), sample.position),
@@ -1155,7 +1155,7 @@ const workspace = createWorkspaceClient({
   onReady() {
     const member = workspace.member();
     document.body.dataset.layout = 'workspace';
-    document.title = workspace.labName() + ' · Lab Inventory';
+    document.title = workspace.labName() + ' · 96well';
     $('#brand-home').title = workspace.labName() + ' · Dashboard';
     $('#brand-home').innerHTML = brandMark(34);
     $('#brand-home').onclick = () => navigate('dashboard');
@@ -1189,7 +1189,7 @@ installTooltips();
 workspace.init().catch((failure) => {
   document.body.dataset.layout = 'auth';
   $('#view').innerHTML = '<section class="auth-page auth-single"><div class="auth-main"><div class="auth-card">' +
-    '<div class="auth-brand auth-brand-compact">' + brandMark(30) + '<span>Lab Inventory</span></div><h1>Can’t reach the workspace</h1>' +
+    '<div class="auth-brand auth-brand-compact">' + brandMark(30) + '<span>96well</span></div><h1>Can’t reach the workspace</h1>' +
     '<p class="auth-lede" role="alert">' + escape(failure?.message || 'Check your internet connection, then try again.') + '</p>' +
     '<form><button type="button" class="primary" id="retry-workspace">Try again</button></form></div></div></section>';
   $('#retry-workspace').onclick = () => location.reload();

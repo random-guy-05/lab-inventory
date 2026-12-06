@@ -1,4 +1,4 @@
-// The Lab Inventory API, running as a Supabase edge function. Browsers sign in with Supabase Auth and send
+// The 96well API, running as a Supabase edge function. Browsers sign in with Supabase Auth and send
 // their access token; this function checks lab membership and roles, validates every change, and writes with
 // the service role. The tables have row level security on with no policies, so there's no other way in.
 import { createClient } from 'npm:@supabase/supabase-js@2.119.1';

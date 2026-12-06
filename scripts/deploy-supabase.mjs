@@ -1,4 +1,4 @@
-// Sets up a Supabase project for Lab Inventory: tables, the workspace edge function, sign-in settings, and config.js.
+// Sets up a Supabase project for 96well: tables, the workspace edge function, sign-in settings, and config.js.
 // Usage: SUPABASE_ACCESS_TOKEN=sbp_… [REQUIRE_EMAIL_CONFIRMATION=1] [SMTP_HOST=… SMTP_PORT=… SMTP_USER=… SMTP_PASS=… SMTP_SENDER=…] node scripts/deploy-supabase.mjs <project-ref> <site-url>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize, relative } from 'node:path';
@@ -50,10 +50,10 @@ await call('/config/auth', json('PATCH', {
   // Supabase's built-in sender only reaches your own Supabase team, so lab members need a real mail server.
   // Branded templates also require one on the free plan.
   ...(process.env.SMTP_HOST ? {
-    mailer_subjects_confirmation: 'Confirm your Lab Inventory account', mailer_templates_confirmation_content: template('confirmation'),
-    mailer_subjects_recovery: 'Reset your Lab Inventory password', mailer_templates_recovery_content: template('recovery'),
+    mailer_subjects_confirmation: 'Confirm your 96well account', mailer_templates_confirmation_content: template('confirmation'),
+    mailer_subjects_recovery: 'Reset your 96well password', mailer_templates_recovery_content: template('recovery'),
     smtp_host: process.env.SMTP_HOST, smtp_port: process.env.SMTP_PORT || '465', smtp_user: process.env.SMTP_USER,
-    smtp_pass: process.env.SMTP_PASS, smtp_admin_email: process.env.SMTP_SENDER || process.env.SMTP_USER, smtp_sender_name: 'Lab Inventory',
+    smtp_pass: process.env.SMTP_PASS, smtp_admin_email: process.env.SMTP_SENDER || process.env.SMTP_USER, smtp_sender_name: '96well',
     rate_limit_email_sent: 60,
   } : {}),
 }));

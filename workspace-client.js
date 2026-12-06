@@ -81,7 +81,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
 
   function showcase() {
     return `<aside class="auth-showcase" aria-hidden="true">
-      <div class="auth-brand">${brandMark(34)}<span>Lab Inventory</span></div>
+      <div class="auth-brand">${brandMark(34)}<span>96well</span></div>
       <div class="auth-pitch">
         <h2>Every sample, reagent, and instrument in one place.</h2>
         <p>Freezer maps, consumables, orders, notebooks, and equipment booking for your whole lab.</p>
@@ -115,7 +115,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
       'create-lab': ['Create your lab', 'Create your lab', 'You’re signed in as ' + escape(user?.email ?? '') + '. Name your lab to get started.'],
       'check-email': ['Confirm your email', 'Check your email', 'We sent a confirmation link to <strong>' + escape(email) + '</strong>. Open it on any device to finish creating your account.'],
     }[mode];
-    document.title = copy[0] + ' · Lab Inventory';
+    document.title = copy[0] + ' · 96well';
     const forms = {
       'sign-in': emailField(email) + passwordField('Password', 'current-password', '<button type="button" class="auth-link" id="forgot-password">Forgot password?</button>'),
       'sign-up': field('auth-name', 'Your name', '<input id="auth-name" name="name" required maxlength="60" autocomplete="name" placeholder="e.g. Maya Chen">', 'Shown on your activity and sign-offs.') +
@@ -128,7 +128,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
     }[mode];
     const button = { 'sign-in': 'Sign in', 'sign-up': inviteInfo ? 'Create account and join' : 'Create account', forgot: 'Send reset link', reset: 'Update password', 'create-lab': 'Create lab', 'check-email': 'Resend confirmation email' }[mode];
     const switcher = {
-      'sign-in': 'New to Lab Inventory? <button type="button" class="auth-link" data-auth-mode="sign-up">Create an account</button>',
+      'sign-in': 'New to 96well? <button type="button" class="auth-link" data-auth-mode="sign-up">Create an account</button>',
       'sign-up': 'Already have an account? <button type="button" class="auth-link" data-auth-mode="sign-in">Sign in</button>',
       forgot: 'Remembered it? <button type="button" class="auth-link" data-auth-mode="sign-in">Back to sign in</button>',
       reset: '',
@@ -145,7 +145,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
     view.innerHTML = `<section class="auth-page">${showcase()}
       <div class="auth-main">
         <div class="auth-card">
-          <div class="auth-brand auth-brand-compact">${brandMark(30)}<span>Lab Inventory</span></div>
+          <div class="auth-brand auth-brand-compact">${brandMark(30)}<span>96well</span></div>
           <h1>${copy[1]}</h1>
           <p class="auth-lede">${copy[2]}</p>
           <form id="workspace-auth-form" novalidate>
@@ -438,7 +438,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
       let snapshot;
       try { snapshot = JSON.parse(await backup.text()); }
       catch { throw Error('Choose a valid inventory backup JSON file.'); }
-      if (!snapshot?.state || !Number.isInteger(snapshot.revision)) throw Error('Choose a backup downloaded from Lab Inventory.');
+      if (!snapshot?.state || !Number.isInteger(snapshot.revision)) throw Error('Choose a backup downloaded from 96well.');
       const { history: _history, ...state } = snapshot.state;
       const result = await call('restore', { lab: labId, revision, state });
       revision = result.revision;

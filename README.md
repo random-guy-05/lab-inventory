@@ -1,8 +1,8 @@
-# Lab Inventory
+# 96well
 
 Freezer maps, consumables, orders, notebooks, equipment booking, and reports for a whole lab, in the browser. A recreation of Genemod's publicly demonstrated inventory workflows.
 
-**Open it:** https://random-guy-05.github.io/lab-inventory/
+**Open it:** https://96well.xyz/
 
 ## Accounts and labs
 

@@ -1,6 +1,6 @@
 # Artwork credits
 
-The instrument studies and empty-state objects are original 3D renders for Lab Inventory. They represent categories of equipment.
+The instrument studies and empty-state objects are original 3D renders for 96well. They represent categories of equipment.
 
 ## Photography
 

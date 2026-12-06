@@ -1,4 +1,4 @@
--- Lab Inventory database. Safe to run more than once.
+-- 96well database. Safe to run more than once.
 -- Browsers never read these tables directly: row level security is on with no policies,
 -- so every read and write goes through the `workspace` edge function, which checks roles and validates changes.
 

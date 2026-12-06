@@ -26,4 +26,4 @@ createServer(async (request, response) => {
     response.writeHead(404, { 'Content-Type': 'text/plain' });
     response.end('Not found');
   }
-}).listen(port, '127.0.0.1', () => console.log('Lab Inventory is running at http://127.0.0.1:' + port));
+}).listen(port, '127.0.0.1', () => console.log('96well is running at http://127.0.0.1:' + port));
