@@ -4,7 +4,7 @@ let library;
 function sheetJs() {
   if (!library) library = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = new URL('./vendor/xlsx.mini.min.js', import.meta.url).href;
+    script.src = new URL('../../vendor/xlsx.mini.min.js', import.meta.url).href;
     script.onload = () => globalThis.XLSX ? resolve(globalThis.XLSX) : reject(Error('Excel support could not be loaded.'));
     script.onerror = () => reject(Error('Excel support could not be loaded.'));
     document.head.append(script);

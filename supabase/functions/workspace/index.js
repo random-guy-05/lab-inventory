@@ -2,9 +2,9 @@
 // their access token; this function checks lab membership and roles, validates every change, and writes with
 // the service role. The tables have row level security on with no policies, so there's no other way in.
 import { createClient } from 'npm:@supabase/supabase-js@2.119.1';
-import { defaultAlertPreferences, validAlertPreferences } from '../../../alert-preferences.js';
-import { emptyWorkspace } from '../../../workspace-data.js';
-import { maxWorkspaceBytes, nextWorkspace, RuleError, uniqueMemberName, validLabName } from '../../../workspace-rules.js';
+import { defaultAlertPreferences, validAlertPreferences } from '../../../src/workspace/alert-preferences.js';
+import { emptyWorkspace } from '../../../src/workspace/workspace-data.js';
+import { maxWorkspaceBytes, nextWorkspace, RuleError, uniqueMemberName, validLabName } from '../../../src/workspace/workspace-rules.js';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'), {
   auth: { persistSession: false, autoRefreshToken: false },

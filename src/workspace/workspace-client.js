@@ -1,5 +1,5 @@
-import { brandMark } from './illustrations.js';
-import { supabaseKey, supabaseUrl } from './config.js';
+import { brandMark } from '../../illustrations.js';
+import { supabaseKey, supabaseUrl } from '../../config.js';
 import { defaultLabName } from './workspace-rules.js';
 
 // Accounts and lab data live in Supabase. Sign-in uses Supabase Auth; every lab read and write goes

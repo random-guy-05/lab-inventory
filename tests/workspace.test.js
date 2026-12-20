@@ -3,9 +3,9 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { test } from 'node:test';
-import { emptyWorkspace, seed } from '../workspace-data.js';
-import { validateInventory } from '../workspace-validation.js';
-import { defaultLabName, nextWorkspace, RuleError, uniqueMemberName, validLabName } from '../workspace-rules.js';
+import { emptyWorkspace, seed } from '../src/workspace/workspace-data.js';
+import { validateInventory } from '../src/workspace/workspace-validation.js';
+import { defaultLabName, nextWorkspace, RuleError, uniqueMemberName, validLabName } from '../src/workspace/workspace-rules.js';
 
 const owner = { name: 'Maya Chen', role: 'owner' };
 const editor = { name: 'Sam Lee', role: 'editor' };
@@ -66,7 +66,8 @@ test('the local preview server serves the app but not deploy files or secrets', 
   try {
     await once(server.stdout, 'data');
     const status = async (path) => (await fetch('http://127.0.0.1:' + port + path)).status;
-    for (const path of ['/', '/app.js', '/config.js', '/vendor/supabase.js', '/style.css']) assert.equal(await status(path), 200, path);
+    assert.equal(await status('/%ZZ'), 400);
+    for (const path of ['/', '/src/inventory/spreadsheets.js', '/src/workspace/workspace-client.js', '/app.js', '/config.js', '/vendor/supabase.js', '/style.css']) assert.equal(await status(path), 200, path);
     for (const path of ['/supabase/schema.sql', '/scripts/deploy-supabase.mjs', '/tests/workspace.test.js', '/.git/config', '/%2e%2e/%2e%2e/etc/passwd', '/README.md']) {
       assert.equal(await status(path), 404, path);
     }

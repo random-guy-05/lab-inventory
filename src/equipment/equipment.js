@@ -1,6 +1,6 @@
-import { csvCell } from './csv.js';
+import { csvCell } from '../inventory/csv.js';
 import { activeTraining, equipmentSeed, overlaps, reservingStatuses, waitlistAvailability } from './equipment-data.js';
-import { emptyArt, instrumentArt } from './illustrations.js';
+import { emptyArt, instrumentArt } from '../../illustrations.js';
 
 const tabs = ['Equipment', 'Schedule', 'Waitlist', 'Training', 'Charges'];
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });

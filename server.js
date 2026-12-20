@@ -11,7 +11,13 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const hidden = /(^|\/)(\.[^/]*|node_modules|supabase|scripts|tests)(\/|$)/;
 
 createServer(async (request, response) => {
-  const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+  } catch {
+    response.writeHead(400);
+    return response.end('Invalid URL');
+  }
   const file = normalize(join(root, pathname.endsWith('/') ? pathname + 'index.html' : pathname));
   const type = types[extname(file)];
   if (!['GET', 'HEAD'].includes(request.method) || !file.startsWith(root) || hidden.test(file.slice(root.length - 1).split(sep).join('/')) || !type) {

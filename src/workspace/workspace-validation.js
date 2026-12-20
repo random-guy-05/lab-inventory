@@ -1,6 +1,6 @@
-import { validReportReview } from './report-signoffs.js';
-import { itemTypeFields, validItemTypes, valueAccepted } from './sample-types.js';
-import { validEquipment } from './equipment-validation.js';
+import { validReportReview } from '../reports/report-signoffs.js';
+import { itemTypeFields, validItemTypes, valueAccepted } from '../inventory/sample-types.js';
+import { validEquipment } from '../equipment/equipment-validation.js';
 import { boxPositions } from './workspace-data.js';
 
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);

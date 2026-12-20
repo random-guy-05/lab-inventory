@@ -1,4 +1,4 @@
-import { emptyArt } from './illustrations.js';
+import { emptyArt } from '../../illustrations.js';
 import { createProtocols } from './protocols.js';
 import { cleanNotebookHtml } from './notebook-content.js';
 

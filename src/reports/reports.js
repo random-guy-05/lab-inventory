@@ -1,6 +1,6 @@
 import { nextReportSigner, reportStages } from './report-signoffs.js';
-import { cleanNotebookHtml } from './notebook-content.js';
-import { emptyArt } from './illustrations.js';
+import { cleanNotebookHtml } from '../notebook/notebook-content.js';
+import { emptyArt } from '../../illustrations.js';
 
 const limit = 20;
 

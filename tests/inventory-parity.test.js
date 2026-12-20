@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { changeGridAxis, displayPosition } from '../storage-grid.js';
-import { defaultStock } from '../stock-data.js';
-import { orderChangeError } from '../order-validation.js';
+import { changeGridAxis, displayPosition } from '../src/inventory/storage-grid.js';
+import { defaultStock } from '../src/inventory/stock-data.js';
+import { orderChangeError } from '../src/inventory/order-validation.js';
 
 test('grid operations keep occupied rows and remap positions and archives', () => {
   const box = { id: 'box', rows: 3, columns: 4 };

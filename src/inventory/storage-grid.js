@@ -1,4 +1,4 @@
-import { boxPositions } from './workspace-data.js';
+import { boxPositions } from '../workspace/workspace-data.js';
 
 export function changeGridAxis(box, samples, archived, { axis, operation, number }) {
   const rows = box.rows ?? 9;

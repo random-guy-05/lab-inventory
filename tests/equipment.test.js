@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { equipmentSeed } from '../equipment-data.js';
-import { equipmentChangeError, validEquipment } from '../equipment-validation.js';
+import { equipmentSeed } from '../src/equipment/equipment-data.js';
+import { equipmentChangeError, validEquipment } from '../src/equipment/equipment-validation.js';
 
 const time = new Date('2026-12-04T12:00:00.000Z');
 const editor = { name: 'member', role: 'editor' };

@@ -1,11 +1,11 @@
 import { downloadWorkbook, inventoryFileTypes } from './spreadsheets.js';
 import { defaultStock, nextStatus } from './stock-data.js';
-import { boxPositions } from './workspace-data.js';
+import { boxPositions } from '../workspace/workspace-data.js';
 import { displayPosition } from './storage-grid.js';
 import { csvCell } from './csv.js';
 import { importMappedCsv } from './import-csv.js';
 import { barcode } from "./barcode.js";
-import { emptyArt, spaceArt } from './illustrations.js';
+import { emptyArt, spaceArt } from '../../illustrations.js';
 
 
 const titles = { consumables: 'Consumables', orders: 'Orders', stock: 'Stock tracker', repository: 'Repository' };

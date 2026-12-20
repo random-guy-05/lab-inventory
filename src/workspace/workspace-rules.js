@@ -1,7 +1,7 @@
 // Rules for shared workspaces. The Supabase edge function enforces them, and the unit tests run them directly.
-import { reportChangeError } from './report-validation.js';
-import { orderChangeError } from './order-validation.js';
-import { equipmentChangeError } from './equipment-validation.js';
+import { reportChangeError } from '../reports/report-validation.js';
+import { orderChangeError } from '../inventory/order-validation.js';
+import { equipmentChangeError } from '../equipment/equipment-validation.js';
 import { validateInventory } from './workspace-validation.js';
 
 export const maxWorkspaceBytes = 16 * 1024 * 1024;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { reportChangeError } from '../report-validation.js';
-import { validReportReview } from '../report-signoffs.js';
+import { reportChangeError } from '../src/reports/report-validation.js';
+import { validReportReview } from '../src/reports/report-signoffs.js';
 
 test('a report accepts signatures in order and keeps the saved contents immutable', () => {
   const date = '2026-12-06T12:00:00.000Z';

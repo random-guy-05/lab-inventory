@@ -3,3 +3,10 @@
 node_modules/
 *.sqlite
 *.sqlite-*
+
+# Local configuration and generated files
+.env
+.env.*
+!.env.example
+supabase/.temp/
+coverage/
