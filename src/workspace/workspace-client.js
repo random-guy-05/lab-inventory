@@ -6,7 +6,8 @@ import { defaultLabName } from './workspace-rules.js';
 // through the `workspace` edge function, which checks the member's role and validates the change.
 const recoveryLink = /type=recovery/.test(location.hash);
 const linkError = new URLSearchParams(location.hash.slice(1)).get('error_description');
-const client = window.supabase?.createClient(supabaseUrl, supabaseKey, {
+const demo = new URLSearchParams(location.search).get('demo') === '1';
+const client = demo ? null : window.supabase?.createClient(supabaseUrl, supabaseKey, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
 let recovering = recoveryLink;
@@ -19,6 +20,7 @@ const remember = (key, value) => { try { value ? localStorage.setItem(key, value
 const recall = (key) => { try { return localStorage.getItem(key) || ''; } catch { return ''; } };
 
 async function call(action, body = {}) {
+  if (demo) throw new Error('Shared workspace requests are disabled in demo mode.');
   const session = client && (await client.auth.getSession()).data.session;
   let response;
   try {
@@ -36,7 +38,6 @@ async function call(action, body = {}) {
 }
 
 export function createWorkspaceClient({ dialog, view, setState, onReady, notify, escape }) {
-  const demo = new URLSearchParams(location.search).get('demo') === '1';
   let member;
   let user;
   let labs = [];
