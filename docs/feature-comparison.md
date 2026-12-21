@@ -1,4 +1,4 @@
-# Public Genemod behavior and local coverage
+# 96well and Genemod feature comparison
 
 This records what Genemod's public materials describe and which workflows the app implements. A feature listed by Genemod does not establish the behavior of its signed-in controls, permission rules, defaults, or exports.
 

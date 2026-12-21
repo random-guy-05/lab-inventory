@@ -26,7 +26,7 @@ Freezer and consumable imports accept CSV or XLSX. Excel imports use the first w
 
 Use **Protocols** in the notebook sidebar to draft and publish reusable templates. Insert a published revision from a document's toolbar to store a copy and a link to that version. In notebook version history, **Compare with current** displays both saved versions side by side.
 
-See [public Genemod coverage](../PARITY.md) for the behavior verified from public references and the remaining gaps.
+See [public Genemod coverage](feature-comparison.md) for the behavior verified from public references and the remaining gaps.
 
 The accounts and roles, invite links, backup format, and notification rules are implementation choices. Native Genemod export compatibility and exact behavior of signed-in screens are unverified. Core's billing is a usage and charge export. Genemod's external booking portal, automatic fees, and payment processing are outside the current implementation. Workspace snapshots are limited to 16 MB and individual attachments to 512 KB.
 
