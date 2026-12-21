@@ -65,9 +65,15 @@ test('the local preview server serves the app but not deploy files or secrets', 
   const server = spawn(process.execPath, ['server.js'], { env: { ...process.env, LAB_INVENTORY_PORT: String(port) }, stdio: ['ignore', 'pipe', 'inherit'] });
   try {
     await once(server.stdout, 'data');
-    const status = async (path) => (await fetch('http://127.0.0.1:' + port + path)).status;
+    const base = 'http://127.0.0.1:' + port;
+    const status = async (path) => (await fetch(base + path)).status;
+    const page = await fetch(base);
+    const head = await fetch(base, { method: 'HEAD' });
+    assert.equal(head.status, 200);
+    assert.equal(head.headers.get('content-length'), String((await page.arrayBuffer()).byteLength));
+    assert.equal(await head.text(), '');
     assert.equal(await status('/%ZZ'), 400);
-    for (const path of ['/', '/src/inventory/spreadsheets.js', '/src/workspace/workspace-client.js', '/app.js', '/config.js', '/vendor/supabase.js', '/style.css']) assert.equal(await status(path), 200, path);
+    for (const path of ['/src/inventory/spreadsheets.js', '/src/workspace/workspace-client.js', '/app.js', '/config.js', '/vendor/supabase.js', '/style.css']) assert.equal(await status(path), 200, path);
     for (const path of ['/supabase/schema.sql', '/scripts/deploy-supabase.mjs', '/tests/workspace.test.js', '/.git/config', '/%2e%2e/%2e%2e/etc/passwd', '/README.md']) {
       assert.equal(await status(path), 404, path);
     }
