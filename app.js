@@ -2,7 +2,7 @@ import { defaultAlertPreferences } from './src/workspace/alert-preferences.js';
 import { openSampleTypes } from './src/inventory/sample-type-editor.js';
 import { itemTypeFields, presetItemTypes, valueAccepted } from './src/inventory/sample-types.js';
 import { downloadWorkbook, inventoryFileTypes } from './src/inventory/spreadsheets.js';
-import { changeGridAxis, displayPosition, gridLabels } from './src/inventory/storage-grid.js';
+import { changeGridAxis, displayPosition, emptyPositions, gridLabels } from './src/inventory/storage-grid.js';
 import { createEquipment } from './src/equipment/equipment.js';
 import { createReports } from './src/reports/reports.js';
 import { createNotebook } from './src/notebook/notebook.js';
@@ -712,7 +712,7 @@ async function pasteSamples(box, destinations) {
 }
 function moveSamples(samples) {
   const boxes = state.nodes.filter((entry) => entry.type === 'Box');
-  const available = (id) => boxPositions(node(id)).filter((position) => !at(id, position));
+  const available = (id) => emptyPositions(node(id), state.samples);
   showForm(samples.length === 1 ? 'Move ' + samples[0].name : 'Move ' + samples.length + ' items',
     '<label for="move-box">Box</label><select id="move-box" name="box">' + boxes.map((box) =>
       '<option value="' + escape(box.id) + '"' + (box.id === samples[0].box ? ' selected' : '') + '>' +
@@ -759,25 +759,24 @@ function archiveSamples(samples) {
 }
 function restoreItems(box) {
   const archived = (state.archived ?? []).filter((item) => item.box === box.id);
-  const wells = boxPositions(box);
+  const open = emptyPositions(box, state.samples);
   const choices = archived.map((item, index) => '<div class="restore-choice"><label class="checkbox"><input type="checkbox" name="item" value="' +
     escape(item.id) + '">' + escape(displayPosition(box, item.position) + ' · ' + item.name +
     (item.positionRemoved ? ' (position removed)' : '')) + '</label><label>Restore to <select name="restore-' + index +
-    '"><option value="">Original position</option>' + wells.filter((position) => !at(box.id, position)).map((position) =>
+    '"><option value="">Original position</option>' + open.map((position) =>
       '<option value="' + position + '">' + displayPosition(box, position) + '</option>').join('') + '</select></label></div>').join('');
   showForm('Restore items', choices || '<p class="muted">No archived items in this box.</p>', 'Restore', (form) => {
     const ids = new Set(form.getAll('item'));
     if (!ids.size) return 'Select at least one item to restore.';
-    const taken = new Set(state.samples.filter((item) => item.box === box.id).map((item) => item.position));
+    const available = new Set(emptyPositions(box, state.samples));
     const restored = [];
     for (const [index, item] of archived.entries()) {
       if (!ids.has(item.id)) continue;
       const chosen = form.get('restore-' + index);
       const position = chosen || item.position;
-      if ((!chosen && item.positionRemoved) || taken.has(position) || !wells.includes(position)) {
+      if ((!chosen && item.positionRemoved) || !available.delete(position)) {
         return 'Choose an empty position for ' + item.name + '.';
       }
-      taken.add(position);
       const { positionRemoved: _removed, ...values } = item;
       restored.push({ ...values, position, modified: today() });
     }
@@ -1093,7 +1092,7 @@ $('#quick-add').onclick = () => {
   if (screen.view === 'reports') return reports.start();
   const current = node(screen.node);
   if (current?.type === 'Box') {
-    const position = boxPositions(current).find((candidate) => !at(current.id, candidate));
+    const position = emptyPositions(current, state.samples)[0];
     if (position) editSample(current.id, position);
     else notify('This box has no empty positions.');
     return;

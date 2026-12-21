@@ -1,7 +1,6 @@
 import { downloadWorkbook, inventoryFileTypes } from './spreadsheets.js';
 import { defaultStock, nextStatus } from './stock-data.js';
-import { boxPositions } from '../workspace/workspace-data.js';
-import { displayPosition } from './storage-grid.js';
+import { displayPosition, emptyPositions } from './storage-grid.js';
 import { csvCell } from './csv.js';
 import { importMappedCsv } from './import-csv.js';
 import { barcode } from "./barcode.js";
@@ -524,7 +523,7 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
       } else if (kind === 'box') {
         const box = boxes.find((item) => item.id === target);
         const position = form.get('position');
-        if (!box || !emptyPositions(box).includes(position)) return 'Choose an empty freezer position.';
+        if (!box || !emptyPositions(box, state().samples).includes(position)) return 'Choose an empty freezer position.';
         updated.sample = uuid();
         samples = [...samples, { id: updated.sample, name: order.name, box: box.id, position, type: 'Reagent',
           quantity: String(order.quantity), owner: actor(), lot, expiration, source: order.vendor, catalog: order.catalog ?? '',
@@ -539,14 +538,10 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
       const box = boxes.find((entry) => destination.value === 'box:' + entry.id);
       $('#receipt-position').hidden = !box;
       $('#receipt-slot').disabled = !box;
-      $('#receipt-slot').innerHTML = box ? emptyPositions(box).map((position) => '<option value="' + position + '">' +
+      $('#receipt-slot').innerHTML = box ? emptyPositions(box, state().samples).map((position) => '<option value="' + position + '">' +
         displayPosition(box, position) + '</option>').join('') : '';
     };
     destination.onchange();
-  }
-  function emptyPositions(box) {
-    const used = new Set(state().samples.filter((item) => item.box === box.id).map((item) => item.position));
-    return boxPositions(box).filter((position) => !used.has(position));
   }
   function trackerRecords(tracker) {
     const matches = (item) => item.name.toLowerCase() === tracker.name.toLowerCase();
@@ -756,9 +751,8 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
         const item = archived.find((entry) => entry.id === button.dataset.restoreArchived);
         const box = nodes.find((entry) => entry.id === item?.box);
         if (!item || !box) return notify('That item’s box no longer exists.');
-        const taken = new Set(state().samples.filter((entry) => entry.box === box.id).map((entry) => entry.position));
-        const open = boxPositions(box).filter((position) => !taken.has(position));
-        const position = !item.positionRemoved && !taken.has(item.position) ? item.position : open[0];
+        const open = emptyPositions(box, state().samples);
+        const position = !item.positionRemoved && open.includes(item.position) ? item.position : open[0];
         if (!position) return notify(box.name + ' is full. Free a position before restoring.');
         const { positionRemoved: _removed, ...values } = item;
         const error = await commit({

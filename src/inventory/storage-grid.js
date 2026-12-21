@@ -1,5 +1,13 @@
 import { boxPositions } from '../workspace/workspace-data.js';
 
+export function emptyPositions(box, samples) {
+  const taken = new Set();
+  for (const sample of samples) {
+    if (sample.box === box.id) taken.add(sample.position);
+  }
+  return boxPositions(box).filter((position) => !taken.has(position));
+}
+
 export function changeGridAxis(box, samples, archived, { axis, operation, number }) {
   const rows = box.rows ?? 9;
   const columns = box.columns ?? 9;
