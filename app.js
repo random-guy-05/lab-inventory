@@ -1,3 +1,4 @@
+import { sampleLocation, sampleSearch } from './src/inventory/search.js';
 import { defaultAlertPreferences } from './src/workspace/alert-preferences.js';
 import { openSampleTypes } from './src/inventory/sample-type-editor.js';
 import { itemTypeFields, presetItemTypes, valueAccepted } from './src/inventory/sample-types.js';
@@ -68,7 +69,7 @@ function path(id) {
   return result;
 }
 function location(sample) {
-  return [...path(sample.box).map((entry) => entry.name), displayPosition(node(sample.box), sample.position)].join(' › ');
+  return sampleLocation(sample, path(sample.box));
 }
 function notify(message) {
   $('#notice').textContent = message;
@@ -948,21 +949,15 @@ function openSearch() {
     options([['', 'All types'], ...[...new Set(state.samples.map((sample) => sample.type).filter(Boolean))].sort().map((type) => [type, type])]) +
     '</select></label></div>');
   const input = $('#query');
+  const scope = $('#search-scope');
+  const type = $('#search-type');
+  const search = sampleSearch(state, fields, path);
   input.oninput = () => {
     const query = input.value.trim().toLowerCase();
-    const terms = query.split(/\s+/).filter(Boolean);
-    const samples = state.samples.filter((sample) => {
-      const entries = [sample.id, ...fields.map((field) => sample[field]), location(sample), ...Object.entries(sample.metadata ?? {}).flat(),
-        ...Object.entries(sample.customFields ?? {}).flat(),
-        ...itemTypeFields(state.itemTypes ?? [], sample.type).map((field) => field.label)];
-      const haystack = entries.filter(Boolean).join(' ').toLowerCase();
-      const scope = $('#search-scope').value;
-      return (scope === 'all' || path(sample.box)[0]?.id === scope) && terms.every((term) => haystack.includes(term)) &&
-        (!$('#search-type').value || sample.type === $('#search-type').value);
-    }).map((sample) => ({
-      name: sample.name, location: location(sample), open: () => navigate('freezers', sample.box, sample.position),
+    const samples = search(query, scope.value, type.value).map(({ sample, location }) => ({
+      name: sample.name, location, open: () => navigate('freezers', sample.box, sample.position),
     }));
-    const filtered = $('#search-scope').value !== 'all' || Boolean($('#search-type').value);
+    const filtered = scope.value !== 'all' || Boolean(type.value);
     const matches = filtered ? samples : [...stockView.search(query), ...notebook.search(query, (id) => navigate('notebook', id)),
       ...equipment.search(query, (id) => navigate('core', id)), ...samples];
     $('#results').innerHTML = matches.length ? matches.slice(0, 8).map((item, index) =>
@@ -978,8 +973,7 @@ function openSearch() {
     });
   };
   $('#close-search').onclick = () => dialog.close();
-  $('#search-scope').onchange = input.oninput;
-  $('#search-type').onchange = input.oninput;
+  scope.onchange = type.onchange = input.oninput;
   input.oninput();
   dialog.showModal();
 }
