@@ -1,8 +1,7 @@
 export const boxPositions = ({ rows = 9, columns = 9 } = {}) => Array.from({ length: rows * columns }, (_, index) =>
   String.fromCharCode(65 + Math.floor(index / columns)) + (index % columns + 1));
-const positions = boxPositions();
 
-// Fictional but realistic contents for the demo box, grouped by row the way labs tend to organize them.
+// Fictional demo samples, one group per row.
 const seedRows = [
   ['Cell line', '1 mL', ['HEK293T · P8', 'HeLa · P14', 'CHO-K1 · P6', 'Jurkat E6-1', 'A549 · P11', 'MCF-7 · P9', 'U2OS · P5', 'K562 · P12']],
   ['Plasmid', '50 µL', ['pUC19', 'pcDNA3.1-EGFP', 'pLKO.1-shScramble', 'psPAX2', 'pMD2.G', 'pET-28a-His6', 'pX330-Cas9', 'pGL3-Basic']],

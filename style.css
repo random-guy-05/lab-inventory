@@ -547,7 +547,7 @@ dialog.document-comparison { width: min(900px, calc(100% - 32px)); }
 
 body:is([data-layout=loading], [data-layout=auth]) > :is(.rail, header) { display: none; }
 body:is([data-layout=loading], [data-layout=auth]) #view { margin: 0; padding: 0; }
-/* ---------- Sign-in and setup ---------- */
+/* Sign-in and setup */
 .auth-page {
   min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   background: #f6f7fb; font-size: 14px;
@@ -628,7 +628,7 @@ body:is([data-layout=loading], [data-layout=auth]) #view { margin: 0; padding: 0
   }
 }
 
-/* ---------- Brand, rail, and account ---------- */
+/* Brand, rail, and account */
 .rail { background: linear-gradient(180deg, #0b1764, #081250); }
 .rail .workspace { background: transparent; background-color: transparent; border: 0; padding: 0; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 8px; color: #ffffff; }
 .rail .workspace:hover { background: transparent; background-color: transparent; filter: brightness(1.08); }
@@ -638,7 +638,7 @@ body:is([data-layout=loading], [data-layout=auth]) #view { margin: 0; padding: 0
 .rail .account.signed-out b { background: #ffffff1f; color: #dfe5ff; }
 .rail .account.signed-out b svg { width: 15px; height: 15px; }
 
-/* ---------- Illustrated cards ---------- */
+/* Illustrated cards */
 .art { display: block; width: 100%; height: 100%; object-fit: cover; }
 .space-card { border: 1px solid #e3e6f1; box-shadow: 0 1px 2px #1a225008; border-radius: 12px; transition: transform .15s, box-shadow .15s, border-color .15s; }
 .space-card:hover { transform: translateY(-2px); border-color: #c9d0ea; box-shadow: 0 12px 28px #1a22501a; }
@@ -657,7 +657,7 @@ body:is([data-layout=loading], [data-layout=auth]) #view { margin: 0; padding: 0
 .freezer-card-art { display: block; min-height: 0; aspect-ratio: 320 / 150; background: var(--studio-background); border-bottom: 1px solid #eceef6; }
 .freezer-cards .card strong { font-size: 13.5px; }
 
-/* ---------- Dashboard ---------- */
+/* Dashboard */
 .dashboard { max-width: 1240px; margin: 0 auto; }
 .dashboard-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 6px 0 24px; }
 .dashboard-heading h1 { margin: 4px 0 6px; font-size: 26px; letter-spacing: -.02em; }
@@ -710,7 +710,7 @@ body:is([data-layout=loading], [data-layout=auth]) #view { margin: 0; padding: 0
 @media (max-width: 1100px) { .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .dashboard-grid { grid-template-columns: 1fr; } }
 
-/* ---------- Activity and empty states ---------- */
+/* Activity and empty states */
 .activity-list { list-style: none; margin: 0; padding: 4px 18px; max-width: 860px; background: #fff; border: 1px solid #e3e6f1; border-radius: 12px; }
 .activity-list li { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid #f0f1f7; }
 .activity-list li:first-child { border-top: 0; }
@@ -724,7 +724,7 @@ body:is([data-layout=loading], [data-layout=auth]) #view { margin: 0; padding: 0
 .panel-empty .empty-art { width: 96px; }
 .space-card > .space-card-art { display: block; padding: 0; min-height: 0; gap: 0; }
 
-/* ---------- Item type colors ---------- */
+/* Item type colors */
 :root {
   --t-cellline: #13a48f; --t-plasmid: #7a5ce0; --t-antibody: #3a6ff0; --t-primer: #e29a1f;
   --t-reagent: #e0577a; --t-sample: #5f6b85; --t-other: #8a90ad;
@@ -733,7 +733,7 @@ body:is([data-layout=loading], [data-layout=auth]) #view { margin: 0; padding: 0
 .t-primer { --tc: var(--t-primer); } .t-reagent { --tc: var(--t-reagent); } .t-sample { --tc: var(--t-sample); }
 [class*="t-"] { --tc-fallback: var(--t-other); }
 
-/* ---------- Freezer box ---------- */
+/* Freezer box */
 main:has(.box-layout) { padding: 22px clamp(20px, 3vw, 48px); }
 .box-layout { grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: clamp(18px, 2vw, 32px); align-items: start; }
 .actions { gap: 8px; min-height: 48px; }
@@ -783,7 +783,7 @@ main:has(.box-layout) { padding: 22px clamp(20px, 3vw, 48px); }
 .details .metadata dt { color: #6b7091; font-weight: 550; font-size: 11.5px; }
 .details .metadata dd { color: #1d2247; font-size: 12.5px; }
 
-/* ---------- Consistency pass ---------- */
+/* Navigation and form controls */
 .rail button { font-size: 10px; }
 header { background: #ffffffe6; backdrop-filter: saturate(1.4) blur(8px); position: sticky; top: 0; z-index: 1; }
 #breadcrumbs { font-size: 12px; }
@@ -800,7 +800,7 @@ dialog::backdrop { background: #0d14406b; backdrop-filter: blur(2px); }
 #notice:not(:empty) { border-radius: 10px; background: #10184a; box-shadow: 0 12px 32px #10184a40; font-weight: 500; }
 @media (max-width: 920px) { .box-layout { grid-template-columns: 1fr; } }
 
-/* ---------- Phones: bottom tab bar, compact header and wells ---------- */
+/* Phones: bottom tab bar, compact header and wells */
 @media (max-width: 600px) {
   :root { --rail-width: 0px; }
   .rail {
@@ -828,7 +828,7 @@ dialog::backdrop { background: #0d14406b; backdrop-filter: blur(2px); }
   .stat-tile strong { font-size: 24px; }
 }
 
-/* ---------- Notebook ---------- */
+/* Notebook */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .notebook-sidebar { background: #fafbfd; padding: 14px 12px 10px; gap: 10px; }
 .notebook-workspace { font-weight: 650; color: #1d2247; font-size: 12.5px; padding: 2px 6px 4px; }
@@ -902,7 +902,7 @@ dialog::backdrop { background: #0d14406b; backdrop-filter: blur(2px); }
 .row-actions { text-align: right; }
 .repository-table small { display: inline; }
 
-/* ---------- Orders and stock tracker ---------- */
+/* Orders and stock tracker */
 .inventory-main .page-heading { align-items: flex-end; margin-top: 0; }
 .inventory-main .page-heading h1 { font-size: 24px; letter-spacing: -.02em; margin: 0 0 4px; }
 .inventory-main .page-heading p { margin: 0; }
@@ -965,7 +965,7 @@ td.row-actions > * { vertical-align: middle; margin-left: 4px; }
 .tracker-table .record-table th, .tracker-table .record-table td { padding: 8px 12px; }
 .inventory-main > input[type=search] + .page-heading { margin-top: 22px; }
 
-/* ---------- Tooltips and status dots ---------- */
+/* Tooltips and status dots */
 #tooltip {
   position: fixed; z-index: 50; max-width: 260px; display: grid; gap: 2px; padding: 8px 11px; border-radius: 9px;
   background: #10153f; color: #dfe4ff; font-size: 12px; line-height: 1.4; pointer-events: none;
@@ -1012,9 +1012,7 @@ td.row-actions > * { vertical-align: middle; margin-left: 4px; }
 .auth-hint { margin: 0; color: #5b6080; font-size: 13.5px; line-height: 1.5; }
 .auth-lede strong { color: #10153f; font-weight: 650; overflow-wrap: anywhere; }
 
-/* ==========================================================================
-   Layout system: one set of page margins, section navs, and headings for every screen.
-   ========================================================================== */
+/* Page spacing and section navigation */
 :root { --page-x: clamp(20px, 3.4vw, 52px); --page-top: clamp(24px, 3vw, 40px); --page-bottom: 56px; --section-nav: clamp(200px, 17vw, 252px); }
 @media (min-width: 901px) {
   main { padding: var(--page-top) var(--page-x) var(--page-bottom); }
@@ -1284,7 +1282,7 @@ dialog label:not(.checkbox):has(+ :is(select, input, textarea)) { margin-bottom:
 dialog form > :is(select, input:not([type=hidden]), textarea) { width: 100%; margin-bottom: 14px; }
 dialog label.checkbox { font-weight: 550; margin-bottom: 10px; }
 
-/* ---------- Phone and tablet fixes ---------- */
+/* Small screens */
 html, body { overflow-x: clip; }
 .inventory-main, .core-main { min-width: 0; overflow-x: clip; }
 .order-table { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
