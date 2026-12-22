@@ -160,11 +160,11 @@ document.addEventListener('click', (event) => {
   if (button) $(button.dataset.emptyAction)?.click();
 });
 const typeClass = (type = '') => 't-' + (String(type).toLowerCase().replace(/[^a-z]/g, '') || 'other');
-function expiringSoon(item) {
-  return Boolean(item.expiration) && item.expiration <= new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+function expiringSoon() {
+  const cutoff = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  return ({ expiration }) => expiration && expiration <= cutoff;
 }
 function expiryNote(item) {
-  if (!expiringSoon(item)) return null;
   const days = Math.round((Date.parse(item.expiration) - Date.parse(today())) / 864e5);
   const plural = (n) => n + (n === 1 ? ' day' : ' days');
   if (days < 0) return { tone: 'expired', text: 'Expired ' + plural(-days) + ' ago (' + item.expiration + ')', meaning: 'Red dot: past its expiration date.' };
@@ -172,6 +172,7 @@ function expiryNote(item) {
     meaning: 'Amber dot: expires within 30 days.' };
 }
 function renderBox(box) {
+  const isExpiring = expiringSoon();
   const { rows = 9, columns = 9 } = box;
   const samples = state.samples.filter((sample) => sample.box === box.id);
   const byPosition = new Map(samples.map((sample) => [sample.position, sample]));
@@ -185,7 +186,7 @@ function renderBox(box) {
       const item = byPosition.get(position);
       const where = displayPosition(box, position);
       const label = where + ': ' + (item ? item.name + (item.type ? ' (' + item.type + ')' : '') : 'Empty');
-      const expiry = item && expiryNote(item);
+      const expiry = item && isExpiring(item) && expiryNote(item);
       const classes = ['well', item ? typeClass(item.type) : 'empty', selection.has(position) ? 'selected' : ''].filter(Boolean).join(' ');
       const tip = item ? [item.name, [item.type || 'Item', 'Position ' + where].join(' · '),
         [item.owner && 'Owner: ' + item.owner, item.quantity].filter(Boolean).join(' · '), expiry?.text].filter(Boolean).join('\n')
@@ -200,9 +201,9 @@ function renderBox(box) {
   }).join('');
   const lastModified = [box.modified, ...samples.map((item) => item.modified)].filter(Boolean).sort().at(-1) || box.created;
   const typeCounts = [...samples.reduce((counts, item) => counts.set(item.type || 'Other', (counts.get(item.type || 'Other') ?? 0) + 1), new Map())];
-  const expiringCount = samples.filter(expiringSoon).length;
-  const expiredCount = samples.filter((item) => expiryNote(item)?.tone === 'expired').length;
-  const soonCount = expiringCount - expiredCount;
+  const expiring = samples.filter(isExpiring);
+  const expiredCount = expiring.filter((item) => expiryNote(item).tone === 'expired').length;
+  const soonCount = expiring.length - expiredCount;
   const contributors = new Set(samples.map((item) => item.owner).filter(Boolean)).size;
   const sampleIds = new Set(samples.map((item) => item.id));
   const boxEvents = state.history.filter((event) => event.actor && (event.box === box.id || event.destination === box.id ||
@@ -247,7 +248,7 @@ function renderBox(box) {
             <h1>${escape(box.name)}</h1></div>
           <div class="occupancy"><div class="occupancy-head"><span>Occupancy</span><strong>${samples.length}<small> / ${wells.length}</small></strong></div>
             <span class="meter stacked">${typeCounts.map(([type, count]) => '<span class="' + typeClass(type) + '" style="width:' + (count / wells.length * 100) + '%"></span>').join('')}</span>
-            <p>${escape(box.description || (wells.length - samples.length) + ' open ' + (wells.length - samples.length === 1 ? 'position' : 'positions') + (expiringCount ? ' · ' + expiringCount + ' expiring soon' : ''))}</p></div>
+            <p>${escape(box.description || (wells.length - samples.length) + ' open ' + (wells.length - samples.length === 1 ? 'position' : 'positions') + (expiring.length ? ' · ' + expiring.length + ' expiring soon' : ''))}</p></div>
           <div class="metrics"><span>${icon('tube')}${samples.length} ${samples.length === 1 ? 'item' : 'items'}</span>
             <span>${icon('box')}${rows} × ${columns} grid</span><span>${icon('users')}${contributors} ${contributors === 1 ? 'owner' : 'owners'}</span></div>
           ${metadata([['Created on', box.created], ['Created by', boxEvents.at(-1)?.actor ?? '—'], ['Modified on', lastModified], ['Modified by', boxEvents[0]?.actor ?? '—']])}
@@ -524,8 +525,7 @@ function renderDashboard() {
   const low = stock.items.filter((item) => Number(item.quantity) <= Number(item.minimum))
     .sort((a, b) => a.quantity / Math.max(a.minimum, 1) - b.quantity / Math.max(b.minimum, 1));
   const open = stock.orders.filter((order) => ['Requested', 'Approved', 'Ordered'].includes(order.status));
-  const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
-  const expiring = state.samples.filter((sample) => sample.expiration && sample.expiration <= soon).length;
+  const expiring = state.samples.filter(expiringSoon()).length;
   const units = equipmentData.instruments.flatMap((item) => item.units);
   const available = units.filter((unit) => unit.status === 'Available').length;
   const filled = capacity ? Math.round(state.samples.length / capacity * 100) : 0;
