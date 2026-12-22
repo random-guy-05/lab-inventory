@@ -7,7 +7,6 @@ const discarded = new Set([
   'SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'VIDEO', 'AUDIO', 'INPUT',
 ]);
 
-// Only notebook formatting elements cross from stored markup into the live DOM.
 export function cleanNotebookHtml(source) {
   const template = document.createElement('template');
   template.innerHTML = source;

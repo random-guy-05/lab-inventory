@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 
-// Follow static imports from both deployment roots without starting Supabase.
 for (const entry of ['app.js', 'supabase/functions/workspace/index.js']) {
   test(`local dependencies resolve from ${entry}`, () => {
     const visited = new Set();

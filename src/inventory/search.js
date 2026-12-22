@@ -6,7 +6,6 @@ export function sampleLocation(sample, path) {
   return [...path.map((item) => item.name), displayPosition(box, sample.position)].join(' › ');
 }
 
-// Build once per search dialog. Typing only filters the prepared text.
 export function sampleSearch({ samples, itemTypes = [] }, fields, path) {
   const boxes = new Map();
   const index = samples.map((sample) => {

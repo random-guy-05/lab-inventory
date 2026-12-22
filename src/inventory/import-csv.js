@@ -58,7 +58,7 @@ export async function importMappedCsv(file, {
     try {
       const saved = JSON.parse(localStorage.getItem(signatures) ?? '[]');
       if (Array.isArray(saved)) stored = saved.filter((entry) => Array.isArray(entry) && entry.length === 2);
-    } catch { /* Import remains usable without browser storage. */ }
+    } catch {  }
     const remembered = stored.find(([key]) => key === signature)?.[1];
     const suggested = (key) => {
       const index = remembered?.[key];
@@ -86,7 +86,7 @@ export async function importMappedCsv(file, {
         const remaining = stored.filter(([key]) => key !== signature);
         if (form.has('remember')) remaining.unshift([signature, Object.fromEntries(indexes)]);
         try { localStorage.setItem(signatures, JSON.stringify(remaining.slice(0, 20))); }
-        catch { /* The inventory has already been imported. */ }
+        catch {  }
       }
       return failure;
     });

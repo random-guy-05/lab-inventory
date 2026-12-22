@@ -1,5 +1,3 @@
-// One shared tooltip for every element with data-tip or title. It appears on hover and on keyboard focus,
-// so status dots, icon buttons, and box positions all explain themselves the same way.
 export function installTooltips() {
   const tip = document.createElement('div');
   tip.id = 'tooltip';
@@ -12,7 +10,6 @@ export function installTooltips() {
   function source(node) {
     const element = node?.closest?.('[data-tip], [title]');
     if (!element || element.closest('#tooltip')) return null;
-    // Native title tooltips are slow and unstyled, so their text moves to data-tip.
     if (element.hasAttribute('title')) {
       if (element.title && !element.dataset.tip) element.dataset.tip = element.title;
       element.removeAttribute('title');

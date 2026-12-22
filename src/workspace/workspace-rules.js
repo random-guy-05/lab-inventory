@@ -1,4 +1,3 @@
-// Rules for shared workspaces. The Supabase edge function enforces them, and the unit tests run them directly.
 import { reportChangeError } from '../reports/report-validation.js';
 import { orderChangeError } from '../inventory/order-validation.js';
 import { equipmentChangeError } from '../equipment/equipment-validation.js';
@@ -26,8 +25,6 @@ export class RuleError extends Error {
 }
 const fail = (status, message) => { throw new RuleError(status, message); };
 
-// Returns the next stored state for a proposed change, with the activity entry added on the server's side.
-// `member` is { name, role }; `members` lists everyone in the lab; `restore` skips per-role rules for owner backups.
 export function nextWorkspace({ previous, proposed, event, member, members, restore = false, now = new Date() }) {
   if (member.role === 'viewer') fail(403, 'This account has read access.');
   if (restore && member.role !== 'owner') fail(403, 'Only the owner can restore backups.');
@@ -60,7 +57,6 @@ export function nextWorkspace({ previous, proposed, event, member, members, rest
   return state;
 }
 
-// Picks a display name nobody else in the lab uses, so activity and sign-offs stay unambiguous.
 export function uniqueMemberName(base, email, taken) {
   const used = new Set(taken);
   const clean = (validMemberName(base?.trim()) ? base.trim() : '') || email.split('@')[0].slice(0, 60) || 'Member';

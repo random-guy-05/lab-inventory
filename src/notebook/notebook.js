@@ -456,7 +456,7 @@ export function createNotebook({
         const name = button.dataset.command;
         if (!['bold', 'italic', 'underline', 'strikeThrough', 'superscript', 'subscript', 'insertUnorderedList', 'insertOrderedList'].includes(name)) return;
         let on = false;
-        try { on = doc.queryCommandState(name); } catch { /* Unsupported command state. */ }
+        try { on = doc.queryCommandState(name); } catch {  }
         button.setAttribute('aria-pressed', String(on));
       });
       let block = selection.anchorNode.nodeType === 1 ? selection.anchorNode : selection.anchorNode.parentElement;
@@ -494,7 +494,6 @@ export function createNotebook({
           const columns = Number(form.get('columns'));
           const heading = '<thead><tr>' + '<th>Heading</th>'.repeat(columns) + '</tr></thead>';
           const cells = '<tr>' + '<td><br></td>'.repeat(columns) + '</tr>';
-          // The editor must regain focus after the modal closes.
           setTimeout(() => { if (body.isConnected) command('insertHTML', '<table>' + heading + '<tbody>' + cells.repeat(rows) + '</tbody></table><p><br></p>'); });
           return '';
         });

@@ -2,8 +2,6 @@ import { brandMark } from '../../illustrations.js';
 import { supabaseKey, supabaseUrl } from '../../config.js';
 import { defaultLabName } from './workspace-rules.js';
 
-// Accounts and lab data live in Supabase. Sign-in uses Supabase Auth; every lab read and write goes
-// through the `workspace` edge function, which checks the member's role and validates the change.
 const recoveryLink = /type=recovery/.test(location.hash);
 const linkError = new URLSearchParams(location.hash.slice(1)).get('error_description');
 const demo = new URLSearchParams(location.search).get('demo') === '1';
@@ -16,7 +14,7 @@ client?.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') r
 const appUrl = () => new URL('./', location.href);
 const labKey = 'lab-inventory-lab';
 const inviteKey = 'lab-inventory-invite';
-const remember = (key, value) => { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch { /* Private mode. */ } };
+const remember = (key, value) => { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch {  } };
 const recall = (key) => { try { return localStorage.getItem(key) || ''; } catch { return ''; } };
 
 async function call(action, body = {}) {
@@ -66,19 +64,18 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
     if (!dialog.open) dialog.showModal();
   }
 
-  // Invite links look like https://…/?invite=CODE. The code is kept until the person signs in and joins.
   function readInvite() {
     const params = new URLSearchParams(location.search);
     const code = params.get('invite');
     if (code) {
-      try { sessionStorage.setItem(inviteKey, code); } catch { /* The code still works for this page view. */ }
+      try { sessionStorage.setItem(inviteKey, code); } catch {  }
       params.delete('invite');
       history.replaceState(null, '', location.pathname + (params.size ? '?' + params : ''));
     }
     try { return code || sessionStorage.getItem(inviteKey) || ''; } catch { return code || ''; }
   }
   function forgetInvite() {
-    try { sessionStorage.removeItem(inviteKey); } catch { /* Nothing stored. */ }
+    try { sessionStorage.removeItem(inviteKey); } catch {  }
   }
 
   function showcase() {
@@ -99,7 +96,6 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
       ${autocomplete === 'new-password' ? '<small>At least 8 characters.</small>' : ''}</div>`;
   const emailField = (value = '') => field('auth-email', 'Email', `<input id="auth-email" name="email" type="email" required maxlength="254" autocomplete="email" spellcheck="false" autocapitalize="none" value="${escape(value)}">`);
 
-  // One screen for every signed-out step: sign in, create an account, forgot password, set a new password, and create a lab.
   async function showAuth(mode, { email = '', message = '', invite = readInvite() } = {}) {
     document.body.dataset.layout = 'auth';
     const shownEmail = email;
@@ -138,7 +134,6 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
       'create-lab': 'Joining a colleague’s lab? Open the invite link they sent you. <button type="button" class="auth-link" id="auth-sign-out">Sign out</button>',
     }[mode];
     const signedOut = ['sign-in', 'sign-up', 'forgot'].includes(mode);
-    // Confirmation links carry the invite, so joining works even when the email is opened on another device.
     const confirmUrl = () => {
       const url = appUrl();
       if (invite) url.searchParams.set('invite', invite);
@@ -206,7 +201,6 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
         });
         if (failure) throw Error(/already registered/i.test(failure.message) ? 'An account with this email already exists. Sign in instead.' :
           /rate limit/i.test(failure.message) ? 'Too many emails were sent recently. Try again in a few minutes.' : failure.message);
-        // Supabase answers a sign-up for an existing address with an empty identity list instead of an error.
         if (result.user && !result.user.identities?.length) throw Error('An account with this email already exists. Sign in instead.');
         if (!result.session) return showAuth('check-email', { email, invite });
         user = result.user;
@@ -235,7 +229,6 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
       email && mode === 'sign-in' ? '#auth-password' : '#auth-email')?.focus();
   }
 
-  // After signing in: join a pending invite, create a lab if asked, then open the last-used lab.
   async function enter(newLab) {
     const code = readInvite();
     let opened = '';
@@ -249,7 +242,6 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
     }
     if (newLab) opened = (await call('create-lab', { name: newLab })).lab.id;
     labs = (await call('labs')).labs;
-    // A lab named at sign-up is created on the first sign-in after the email is confirmed.
     const namedLab = user?.user_metadata?.lab;
     if (namedLab && !labs.length && !code) {
       opened = (await call('create-lab', { name: namedLab })).lab.id;

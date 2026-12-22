@@ -1,5 +1,3 @@
-// Light and dark themes. Dark mode is derived from the light stylesheet when the page loads,
-// so every screen is covered without a second hand-maintained palette.
 (() => {
   const key = 'lab-inventory-theme';
   const root = document.documentElement;
@@ -11,7 +9,6 @@
     root.dataset.theme = choice === 'system' ? (media.matches ? 'dark' : 'light') : choice;
   };
 
-  // Elements that are dark in both themes keep their colors.
   const keep = /\.rail|auth-showcase|auth-card \.auth-brand-compact|brand-mark|auth-points|#notice/;
   const custom = { '--line': 'border', '--muted': 'text', '--panel': 'background', '--blue': 'text' };
 
@@ -35,9 +32,9 @@
     const alpha = parts.length > 3 ? parts[3] : 1;
     let [h, s, l] = hsl(parts.slice(0, 3));
     if (role === 'background') {
-      if (l >= .94) { l = .085 + (l - .94) * .75; s *= .55; }        // page and card surfaces; white becomes the raised surface
-      else if (l >= .8) { l = .15 + (1 - l) * .35; s *= .7; }         // tinted panels, pills, hovers
-      else return color;                                              // accents and already-dark fills stay as they are
+      if (l >= .94) { l = .085 + (l - .94) * .75; s *= .55; }
+      else if (l >= .8) { l = .15 + (1 - l) * .35; s *= .7; }
+      else return color;
     } else if (role === 'border') {
       if (l >= .78) { l = .2 + (1 - l) * .45; s *= .5; } else return color;
     } else if (role === 'text') {
@@ -83,7 +80,6 @@
       if (!rule.selectorText || !rule.style) continue;
       const fixed = keep.test(rule.selectorText);
       const out = [];
-      // Every color declaration is restated, converted or not, so the original cascade order holds in dark mode.
       for (const [property, role] of roles) {
         const value = rule.style.getPropertyValue(property);
         if (!value) continue;
@@ -109,7 +105,7 @@
     let css = ':root[data-theme="dark"] { color-scheme: dark; }\n';
     for (const sheet of document.styleSheets) {
       if (sheet.ownerNode?.id === 'dark-theme') continue;
-      try { css += convert(sheet.cssRules); } catch { /* Cross-origin font sheets have no readable rules. */ }
+      try { css += convert(sheet.cssRules); } catch {  }
     }
     css += ':root[data-theme="dark"] .art { filter: brightness(.92) saturate(.9); }\n' +
       ':root[data-theme="dark"] .well:not(.empty) { background: color-mix(in srgb, var(--tc, var(--t-other)) 22%, #171a2c); border-color: color-mix(in srgb, var(--tc, var(--t-other)) 45%, #171a2c); color: #e8eaf6; }\n' +
@@ -125,7 +121,7 @@
   window.labTheme = {
     choice: read,
     set(choice) {
-      try { localStorage.setItem(key, choice); } catch { /* The theme still applies for this page view. */ }
+      try { localStorage.setItem(key, choice); } catch {  }
       apply();
     },
   };

@@ -19,7 +19,7 @@ export function createAlerts({ state, stock, expiring, locate, select, openDocum
         preferences = updated;
         repaint();
       }
-    } catch { /* The feed remains available with its last known preferences. */ }
+    } catch {  }
   }
   async function update(next) {
     if (busy) return 'Wait for the current notification preference to save.';

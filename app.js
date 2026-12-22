@@ -150,7 +150,6 @@ function render() {
       '#attach-stock-file', '#attach-order-file', '#new-order', '#reorder-stock', '[data-advance]', '#edit-order', '#add-comment', '#new-tracker', '[data-edit-tracker]',
     ].join(',')).forEach((button) => { button.hidden = true; });
   }
-  // Empty-state buttons repeat a page's main action, so they follow that action's visibility.
   document.querySelectorAll('[data-empty-action]').forEach((button) => {
     const target = $(button.dataset.emptyAction);
     button.hidden = !target || target.hidden;
@@ -646,7 +645,6 @@ function editSample(box, position) {
       (field === 'expiration' ? 'type="date"' : 'maxlength="150"') +
       (field === 'name' ? ' required' : '') + '></label>';
   });
-  // Short fields sit in pairs so the whole form fits without scrolling.
   const at_ = (field) => inputs[fields.indexOf(field)];
   const pair = (a, b) => '<div class="field-row">' + at_(a) + at_(b) + '</div>';
   const typeInput = at_('type');

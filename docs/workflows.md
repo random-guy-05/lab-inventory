@@ -1,6 +1,6 @@
 # Using 96well
 
-[Open 96well](https://96well.xyz/) · [Try the demo](https://96well.xyz/?demo=1) · [Setup](../README.md)
+[Open 96well](https://96well.xyz/) · [Try the demo](https://96well.xyz/?demo=1)
 
 ## Accounts and labs
 
@@ -38,3 +38,7 @@ A report holds up to 20 saved documents. Reorder and rename sections before fina
 Use **Core** for training approvals, recurring bookings and waitlists. Check in and out to record usage for the charge CSV. Payment processing is external.
 
 See [Genemod references and differences](feature-comparison.md). The [Experiments demo](https://genemod.net/products/experiments) also informed the notebook design. The original vector illustrations are in `illustrations.js`.
+
+## Deployment
+
+Run `node server.js` with Node 22+ for a local preview. For shared labs, set `SUPABASE_ACCESS_TOKEN` locally and run `node scripts/deploy-supabase.mjs <project-ref> <site-url>` before deploying the static frontend. Email confirmation defaults to off. To enable it, supply `REQUIRE_EMAIL_CONFIRMATION=1` and the SMTP settings in the [deployment script](../scripts/deploy-supabase.mjs).

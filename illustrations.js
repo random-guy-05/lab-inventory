@@ -1,4 +1,3 @@
-// Card titles and empty-state headings name the subject. Keep the accompanying art decorative.
 function image(path, width, height, className = 'art') {
   return `<img class="${className}" src="assets/${path}.webp" width="${width}" height="${height}" alt="" decoding="async">`;
 }

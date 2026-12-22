@@ -44,7 +44,6 @@ export function readCsv(text) {
 
 export function csvCell(value) {
   const text = String(value ?? '');
-  // Neutralize formula prefixes when a spreadsheet opens the file.
   const safe = /^[\s]*[=+\-@]|^[\t\r\n]/.test(text) ? "'" + text : text;
   return '"' + safe.replaceAll('"', '""') + '"';
 }
