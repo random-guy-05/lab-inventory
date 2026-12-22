@@ -1,16 +1,14 @@
-# 96well and Genemod feature comparison
+# Genemod references
 
-This records what Genemod's public materials describe and which workflows the app implements. A feature listed by Genemod does not establish the behavior of its signed-in controls, permission rules, defaults, or exports.
+These public pages informed the design of 96well. Signed-in behavior and file compatibility are unverified. 96well uses its own API and storage format.
 
-| Area | Public behavior | Local coverage |
-| --- | --- | --- |
-| Freezer storage | Hierarchical storage, movable shelves/racks/boxes, bookmarked boxes, row and column operations, three axis conventions, and container-level exports. [Virtual Freezers](https://genemod.net/products/virtual-freezers) · [API reference](https://genemod.net/docs/api) | Move a subtree without moving its records individually, bookmark a box in the current browser, insert an axis or remove an empty one, switch labels, and export a box to CSV or Excel, or export a shelf, rack, or freezer to CSV. Native archive rules and rack layout operations still need verification. |
-| Sample records and search | Indexed reference, catalog, lot, and source identifiers, organization-defined fields, and resolved locations. [API reference](https://genemod.net/docs/api) | First-class identifier fields, per-record metadata, and search by identifier, location, and metadata with freezer and type filters. Owners can define typed fields on workspace item types. The complete Genemod preset list and its field definitions remain unverified. |
-| Import and export | CSV and Excel, column detection, reusable mapping templates, and data export. [Integrations](https://genemod.net/products/integrations) | CSV and XLSX import with inferred or manual mapping, a preview, and mappings that can be remembered in the current browser. CSV and XLSX inventory export. Imports use the first worksheet. Native export fidelity and instrument ingest are open. |
-| Consumables and orders | Track lots and expiration, request from low stock, role-based approvals, timestamped progress, receive into storage, and preserve the inventory link. [Consumables](https://genemod.net/products/lab-consumables) · [Orders](https://genemod.net/products/orders) | Lot and expiry on each record, expiry notifications, a prefilled reorder form, owner approval in shared mode, and receipt into an existing record, a new cabinet item, or an empty freezer slot. Approval routing by group and external notifications are open. |
-| Notebooks and protocols | Reusable protocol templates, published revisions, linked experiments, and version comparison and restore. [Protocols](https://genemod.net/products/lab-protocol) · [Version control](https://genemod.net/products/version-control) | Draft, publish, insert a chosen revision, and follow the backlink from a protocol to a document. Notebook edits autosave to version history. Versions compare side by side and can be restored. Live co-editing and regulated e-signatures are open. |
-| Reports | Multi-notebook selection, PDF, and role-specific sign-offs. [Reports](https://genemod.net/products/reports) | Select, reorder, preview, and finalize documents from the local notebook. Save HTML or print a PDF. Finalized reports retain downloadable attachments and record sequential writer, reviewer, and approver sign-offs. Cross-workspace notebooks and attachments embedded in PDF remain open. |
-| Alerts | Per-category preferences and notifications for followed records. [Alerts](https://genemod.net/products/alerts) | Members can mute categories and follow freezer boxes, samples, and notebook documents. The in-app feed can filter activity to followed records. External routing remains open. |
-| Core facilities | Schedule equipment, enforce training and approval, check in and out, and bill usage. [Equipment](https://genemod.net/products/equipments) | Equipment catalog, recurring reservations, training, approval, calendar, a waitlist for occupied future slots, check-in/out, and charge CSV. External booking, staff assistance, group pricing, and automatic fees are open. |
-
-The public API reference is evidence for field names, formats, and supported operations. The local app has its own API and storage format.
+| Reference | 96well | Unsupported or unverified |
+|---|---|---|
+| [Virtual Freezers](https://genemod.net/products/virtual-freezers) · [API reference](https://genemod.net/docs/api) | Move storage trees, bookmark boxes, change axes and export containers. | Rack layout and archive rules |
+| [API reference](https://genemod.net/docs/api) | Search identifiers, locations and custom fields. | Preset field definitions |
+| [Integrations](https://genemod.net/products/integrations) | Preview CSV/XLSX imports, save mappings locally and export inventory. | Native export compatibility and instrument imports |
+| [Consumables](https://genemod.net/products/lab-consumables) · [Orders](https://genemod.net/products/orders) | Track lots and expiry, approve requests and receive stock. | Group routing and external notifications |
+| [Protocols](https://genemod.net/products/lab-protocol) · [Version control](https://genemod.net/products/version-control) | Publish protocols, link revisions and restore notebook versions. | Live coediting and regulated signatures |
+| [Reports](https://genemod.net/products/reports) | Order documents, collect sequential sign-offs and export reports. | Cross-workspace reports and embedded PDF attachments |
+| [Alerts](https://genemod.net/products/alerts) | Follow records and mute categories. | External delivery |
+| [Equipment](https://genemod.net/products/equipments) | Book equipment, check training and export usage charges. | External bookings, staff assistance, group prices and automatic fees |

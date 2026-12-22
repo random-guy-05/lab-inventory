@@ -1,10 +1,10 @@
 # 96well
 
-Track samples, notebook entries, equipment bookings and orders.
+Track samples, notes, bookings and orders.
 
 [Try the demo](https://96well.xyz/?demo=1) · [Workflows](docs/workflows.md) · [Feature comparison](docs/feature-comparison.md)
 
-The demo uses fictional records stored in your browser. Open a freezer box to trace a sample’s lineage.
+Trace a sample through a freezer box with fictional data stored in your browser.
 
 ## Local development
 

@@ -1,33 +1,40 @@
 # Using 96well
 
-[Project home](../README.md) · [Open the app](https://96well.xyz/)
+[Open 96well](https://96well.xyz/) · [Try the demo](https://96well.xyz/?demo=1) · [Setup](../README.md)
 
 ## Accounts and labs
 
-Create an account with your name, email, and password, and name your lab. That's the whole setup, and you become the lab's owner. A new lab starts empty. Choose **Explore the demo workspace** on the sign-in page to try fictional inventory instead. The demo keeps its own copy in your browser.
+The creator owns the lab. Use the account menu to switch labs or select **Invite people**. Anyone with the link can join at the assigned role for seven days unless the owner revokes it.
 
-To add people, open the account menu at the bottom of the left rail, choose **Invite people**, and send the link. Anyone who opens it within 7 days can create an account, or sign in, and join as an editor or a viewer. Owners can change a member's role, remove members, revoke invite links, rename the lab, and download or restore inventory backups. Editors can change inventory. Viewers can browse and export. Anyone can belong to several labs and switch between them from the account menu. **Forgot password?** on the sign-in page emails a reset link.
+- Owners manage roles, members, the lab name and backups.
+- Editors change inventory. Viewers can browse and export.
 
-## Appearance
+Use **Forgot password?** to request a reset link. Theme preferences stay in your browser.
 
-The theme button in the header switches between system, light, and dark. The choice is saved in your browser.
+## Freezers and stock
 
-## Inventory and notebook workflows
+Shift-click to select a rectangle. Command-click or Control-click toggles individual slots. Clear the selection before importing or changing the grid. **Inventory → Repository** restores archived items to their original slot or the first available one.
 
-- **Freezers** support customizable grids, box and item details, search, activity, metadata, lineage links between existing records, attachments, and printable Code 39 labels. Shift-click selects a rectangle. Command-click or Control-click toggles individual positions. Clear the selection to access restore, import, and customization. Archived items are listed under **Inventory → Repository**, where each one can be restored to its former position or, if that position is taken, to the first open one.
-- **Consumables** organize rooms into spaces, storage units, and categories. Items have quantities, units, and low-stock thresholds.
-- **Orders** track requests through approval, ordering, receipt, and archive. Receiving a linked order updates that consumable's quantity.
-- **Notebook** supports nested folders, formatted documents, comments and replies, saved versions, metadata, attachments, and links to freezer samples or consumables. The notebook saves after you pause typing. You can also use **Save** to create a revision immediately. Documents moved to **Deleted** can be restored.
-- **Core** provides an equipment catalog, individual units, day and week schedules, one-time and recurring reservations, training and booking approvals, a waitlist for occupied slots, check-in and check-out, and a charge CSV based on actual time recorded.
-- **Reports** assemble up to 20 saved notebook documents, supports reordering and renaming sections, and saves a report snapshot with downloadable attachments, sequential member sign-offs, HTML export, and browser print to PDF.
-- **Stock tracker** shows each tracked item's quantity against its threshold. Expand a row to adjust consumable counts with − and +, open a freezer record in its box, or reorder a low item with a prefilled request. It supports per-item thresholds across a workspace or within a freezer box or consumable category. The header bell lists current stock alerts, expirations within 30 days, and recent activity. Members can mute categories and follow boxes, samples, and notebook documents.
+Use **Stock tracker** to adjust quantities, set thresholds or reorder. Receiving a linked order updates the count. The bell shows low stock, expirations within 30 days and recent activity. Follow individual records or mute alert categories.
 
-Freezer and consumable imports accept CSV or XLSX. Excel imports use the first worksheet. Global freezer import requires `freezer,shelf,rack,box,position,name` and creates missing containers. The box toolbar accepts `position,name` and optional item fields. Exports include box dimensions and its axis convention, along with reference, catalog, lot, source, and custom field values. Owners can create typed item definitions from **Inventory → Item types**. Consumable import requires `name,quantity`, and supports lot and expiration in `YYYY-MM-DD` format. Files with unfamiliar headers open a mapping form that previews the first records. Conflicts reject the whole import. CSV exports prefix spreadsheet formula values with an apostrophe.
+## Imports
 
-Use **Protocols** in the notebook sidebar to draft and publish reusable templates. Insert a published revision from a document's toolbar to store a copy and a link to that version. In notebook version history, **Compare with current** displays both saved versions side by side.
+| Destination | Required columns |
+|---|---|
+| Freezer inventory | `freezer,shelf,rack,box,position,name` |
+| Current box | `position,name` |
+| Consumables | `name,quantity` |
 
-See [public Genemod coverage](feature-comparison.md) for the behavior verified from public references and the remaining gaps.
+Use CSV or the first sheet of an XLSX file. Enter expiration dates as `YYYY-MM-DD`. Map unfamiliar headers in the preview. A conflict rejects the entire import. Global freezer imports create missing containers. Owners define fields under **Inventory → Item types**. CSV exports prefix formulas with an apostrophe.
 
-The accounts and roles, invite links, backup format, and notification rules are implementation choices. Native Genemod export compatibility and exact behavior of signed-in screens are unverified. Core's billing is a usage and charge export. Genemod's external booking portal, automatic fees, and payment processing are outside the current implementation. Workspace snapshots are limited to 16 MB and individual attachments to 512 KB.
+## Notebook and reports
 
-Visual references are the public [Virtual Freezers](https://genemod.net/products/virtual-freezers), [Consumables](https://genemod.net/products/lab-consumables), [Orders](https://genemod.net/products/orders), [Alerts](https://genemod.net/products/alerts), [Experiments](https://genemod.net/products/experiments), [Equipment](https://genemod.net/products/equipments), and [Reports](https://genemod.net/products/reports) demos. All illustrations are original vector artwork in `illustrations.js`.
+The notebook autosaves after you pause. **Save** creates a revision immediately. Use **Compare with current** in version history or recover documents from **Deleted**. Insert a published protocol to save a copy linked to that revision.
+
+A report holds up to 20 saved documents. Reorder and rename sections before finalizing. Download attachments separately, save HTML or print to PDF. Workspace snapshots are limited to 16 MB and each attachment to 512 KB.
+
+## Equipment
+
+Use **Core** for training approvals, recurring bookings and waitlists. Check in and out to record usage for the charge CSV. Payment processing is external.
+
+See [Genemod references and differences](feature-comparison.md). The [Experiments demo](https://genemod.net/products/experiments) also informed the notebook design. The original vector illustrations are in `illustrations.js`.
