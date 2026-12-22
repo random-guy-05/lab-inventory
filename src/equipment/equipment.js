@@ -1,4 +1,4 @@
-import { csvCell } from '../inventory/csv.js';
+import { downloadCsv } from '../download.js';
 import { activeTraining, equipmentSeed, overlaps, reservingStatuses, waitlistAvailability } from './equipment-data.js';
 import { emptyArt, instrumentArt } from '../../illustrations.js';
 
@@ -513,11 +513,7 @@ export function createEquipment({ $, icon, escape, state, commit, render, showFo
   function exportCharges() {
     const rows = [['Equipment', 'Member', 'Billing account', 'Date', 'Hours', 'Amount USD'],
       ...chargeRows().map((item) => [item.name, item.user, item.account, item.date, item.hours.toFixed(4), item.amount.toFixed(2)])];
-    const url = URL.createObjectURL(new Blob([rows.map((row) => row.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    Object.assign(link, { href: url, download: 'equipment-charges.csv' });
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadCsv('equipment-charges.csv', rows);
   }
   return {
     reset,

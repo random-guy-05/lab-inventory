@@ -1,7 +1,7 @@
 import { downloadWorkbook, inventoryFileTypes } from './spreadsheets.js';
 import { defaultStock, nextStatus } from './stock-data.js';
 import { displayPosition, emptyPositions } from './storage-grid.js';
-import { csvCell } from './csv.js';
+import { downloadCsv } from '../download.js';
 import { importMappedCsv } from './import-csv.js';
 import { barcode } from "./barcode.js";
 import { emptyArt, spaceArt } from '../../illustrations.js';
@@ -22,14 +22,6 @@ const avatarTone = (name) => [...String(name)].reduce((sum, char) => sum + char.
 const validExpiration = (value) => !value || (/^\d{4}-\d{2}-\d{2}$/.test(value) &&
   Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value);
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-function download(name, rows) {
-  const url = URL.createObjectURL(new Blob([rows.map((row) => row.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  Object.assign(link, { href: url, download: name });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 export function renderStockViews({ $, icon, escape, today, uuid, state, commit, navigate, render, showForm, metadata, notify, inventoryNav, addFile, fileLinks, member }) {
   const data = () => state().stockData ?? defaultStock;
   const save = (changes, message) => commit({ ...state(), stockData: { ...data(), ...changes } }, message);
@@ -235,7 +227,7 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
       return save({ items: data().items.map((entry) => entry.id === item.id ? updated : entry) }, 'Attached a file to ' + item.name);
     });
     const rows = [itemColumns, ...items.map((entry) => itemColumns.map((column) => entry[column]))];
-    $('#export-items').onclick = () => download('consumables.csv', rows);
+    $('#export-items').onclick = () => downloadCsv('consumables.csv', rows);
     $('#export-stock-excel').onclick = () => downloadWorkbook('consumables.xlsx', rows).catch((error) => notify(error.message));
     $('#import-items').onclick = () => importItems(category.id);
     document.querySelectorAll('[data-item]').forEach((button) => {
@@ -363,7 +355,7 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
       selectedOrder = '';
       render();
     };
-    $('#export-orders').onclick = () => download('orders.csv', [
+    $('#export-orders').onclick = () => downloadCsv('orders.csv', [
       ['request', 'vendor', 'quantity', 'unit_cost', 'order_number', 'status', 'date'],
       ...filtered.map((item) => [item.name, item.vendor, item.quantity, item.cost, item.number, item.status, item.date]),
     ]);

@@ -10,7 +10,7 @@ import { createNotebook } from './src/notebook/notebook.js';
 import { createAlerts } from './src/workspace/alerts.js';
 import { createWorkspaceClient } from './src/workspace/workspace-client.js';
 import { boxPositions, seed } from './src/workspace/workspace-data.js';
-import { csvCell } from './src/inventory/csv.js';
+import { downloadCsv } from './src/download.js';
 import { importMappedCsv } from './src/inventory/import-csv.js';
 import { renderStockViews } from './src/inventory/stock.js';
 import { barcode } from './src/inventory/barcode.js';
@@ -987,13 +987,7 @@ function exportSampleRows(samples, filename) {
   if (filename.endsWith('.xlsx')) {
     return downloadWorkbook(filename, [csvFields, ...rows]).catch((error) => notify(error.message));
   }
-  const csv = [csvFields, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadCsv(filename, [csvFields, ...rows]);
 }
 function chooseBoxCsv(box) {
   const input = document.createElement('input');

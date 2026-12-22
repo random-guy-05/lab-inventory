@@ -1,3 +1,4 @@
+import { downloadHtml } from '../download.js';
 import { emptyArt } from '../../illustrations.js';
 import { createProtocols } from './protocols.js';
 import { cleanNotebookHtml } from './notebook-content.js';
@@ -664,12 +665,7 @@ export function createNotebook({
   function exportDocument(entry) {
     const html = '<!doctype html><meta charset="utf-8"><title>' + escape(entry.title) +
       '</title><h1>' + escape(entry.title) + '</h1>' + cleanNotebookHtml(entry.body);
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = (entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'document') + '.html';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadHtml(entry.title, 'document', html);
   }
   function editMetadata(entry) {
     const content = Object.entries(entry.metadata).map(([key, value]) => key + ': ' + value).join('\n');

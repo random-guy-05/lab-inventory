@@ -1,3 +1,4 @@
+import { downloadHtml } from '../download.js';
 import { nextReportSigner, reportStages } from './report-signoffs.js';
 import { cleanNotebookHtml } from '../notebook/notebook-content.js';
 import { emptyArt } from '../../illustrations.js';
@@ -229,12 +230,7 @@ export function createReports({ $, escape, icon, state, notebook, commit, render
     const content = '<!doctype html><meta charset="utf-8"><title>' + escape(report.title) + '</title>' +
       '<style>body{font:15px system-ui;max-width:760px;margin:24px auto;padding:0 18px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccd0d8;padding:6px;text-align:left}@media print{.report-page+.report-page{break-before:page}}</style>' +
       pages(report);
-    const url = URL.createObjectURL(new Blob([content], { type: 'text/html;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = (report.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'report') + '.html';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadHtml(report.title, 'report', content);
   }
   return { reset, render: draw, start, title };
 }
