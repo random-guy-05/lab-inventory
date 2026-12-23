@@ -1,6 +1,6 @@
 import { csvCell } from './inventory/csv.js';
 
-function download(name, text, type) {
+export function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;

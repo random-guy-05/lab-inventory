@@ -1,14 +1,14 @@
+import { download } from '../download.js';
 import { brandMark } from '../../illustrations.js';
 import { supabaseKey, supabaseUrl } from '../../config.js';
 import { defaultLabName } from './workspace-rules.js';
 
-const recoveryLink = /type=recovery/.test(location.hash);
+let recovering = /type=recovery/.test(location.hash);
 const linkError = new URLSearchParams(location.hash.slice(1)).get('error_description');
 const demo = new URLSearchParams(location.search).get('demo') === '1';
 const client = demo ? null : window.supabase?.createClient(supabaseUrl, supabaseKey, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
-let recovering = recoveryLink;
 client?.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') recovering = true; });
 
 const appUrl = () => new URL('./', location.href);
@@ -134,11 +134,6 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
       'create-lab': 'Joining a colleague’s lab? Open the invite link they sent you. <button type="button" class="auth-link" id="auth-sign-out">Sign out</button>',
     }[mode];
     const signedOut = ['sign-in', 'sign-up', 'forgot'].includes(mode);
-    const confirmUrl = () => {
-      const url = appUrl();
-      if (invite) url.searchParams.set('invite', invite);
-      return url.href;
-    };
     view.innerHTML = `<section class="auth-page">${showcase()}
       <div class="auth-main">
         <div class="auth-card">
@@ -197,7 +192,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
       if (mode === 'sign-up') {
         const { data: result, error: failure } = await client.auth.signUp({
           email, password: data.password,
-          options: { data: { name: data.name.trim().slice(0, 60), ...(lab ? { lab } : {}) }, emailRedirectTo: confirmUrl() },
+          options: { data: { name: data.name.trim().slice(0, 60), ...(lab ? { lab } : {}) }, emailRedirectTo: inviteUrl(invite) },
         });
         if (failure) throw Error(/already registered/i.test(failure.message) ? 'An account with this email already exists. Sign in instead.' :
           /rate limit/i.test(failure.message) ? 'Too many emails were sent recently. Try again in a few minutes.' : failure.message);
@@ -207,7 +202,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
         return enter(lab);
       }
       if (mode === 'check-email') {
-        const { error: failure } = await client.auth.resend({ type: 'signup', email, options: { emailRedirectTo: confirmUrl() } });
+        const { error: failure } = await client.auth.resend({ type: 'signup', email, options: { emailRedirectTo: inviteUrl(invite) } });
         if (failure) throw Error(/rate limit|security purposes/i.test(failure.message) ? 'Please wait a minute before sending another email.' : failure.message);
         return showAuth('check-email', { email, invite, message: 'Sent. A new confirmation link is on its way.' });
       }
@@ -249,14 +244,15 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
     }
     if (namedLab) client.auth.updateUser({ data: { lab: null } }).catch(() => {});
     if (!labs.length) return showAuth('create-lab');
-    labId = labs.find((lab) => lab.id === (opened || recall(labKey)))?.id ?? labs[0].id;
-    remember(labKey, labId);
-    await refresh(false);
+    const target = opened || recall(labKey);
+    await refresh(labs.some((lab) => lab.id === target) ? target : labs[0].id, false);
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     onReady();
   }
-  async function refresh(redraw = true) {
-    const result = await call('load', { lab: labId });
+  async function refresh(lab = labId, redraw = true) {
+    const result = await call('load', { lab });
+    labId = lab;
+    remember(labKey, labId);
     revision = result.revision;
     labName = result.name;
     member = result.member;
@@ -273,7 +269,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
     if (!client) throw Error('The sign-in library didn’t load.');
     const { data: { session } } = await client.auth.getSession();
     user = session?.user;
-    if (session && (recovering || recoveryLink)) return showAuth('reset');
+    if (session && recovering) return showAuth('reset');
     if (linkError) history.replaceState(null, '', location.pathname + location.search);
     if (!session) return showAuth(readInvite() ? 'sign-up' : 'sign-in', { message: linkError ? 'That link has expired or was already used. Request a new one.' : '' });
     return enter();
@@ -296,7 +292,7 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
 
   function inviteUrl(code) {
     const url = appUrl();
-    url.searchParams.set('invite', code);
+    if (code) url.searchParams.set('invite', code);
     return url.href;
   }
   async function copy(text, input) {
@@ -362,19 +358,16 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
         copy(inviteUrl(invite.code), dialog.querySelector('.invite-row.fresh input'));
       });
       if ($('#switch-lab-form')) submit($('#switch-lab-form'), async ({ lab }) => {
-        labId = lab;
-        remember(labKey, labId);
-        await refresh();
+        await refresh(lab);
         dialog.close();
         notify('Opened ' + labName);
       });
       submit($('#new-lab-form'), async ({ name }) => {
         const trimmed = name.trim();
         if (!trimmed || /[<>]/.test(trimmed)) throw Error('Enter a lab name of up to 60 characters.');
-        labId = (await call('create-lab', { name: trimmed })).lab.id;
+        const lab = (await call('create-lab', { name: trimmed })).lab.id;
         labs = (await call('labs')).labs;
-        remember(labKey, labId);
-        await refresh();
+        await refresh(lab);
         dialog.close();
         notify('Created ' + labName);
       });
@@ -407,11 +400,8 @@ export function createWorkspaceClient({ dialog, view, setState, onReady, notify,
   async function downloadBackup() {
     try {
       const { revision: current, state } = await call('load', { lab: labId });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(new Blob([JSON.stringify({ revision: current, state }, null, 1)], { type: 'application/json' }));
-      link.download = labName.replace(/[^\w.-]+/g, '-').toLowerCase() + '-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      const name = labName.replace(/[^\w.-]+/g, '-').toLowerCase() + '-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      download(name, JSON.stringify({ revision: current, state }), 'application/json');
       notify('Backup downloaded');
     } catch (failure) { notify(failure.message); }
   }
