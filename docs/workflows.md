@@ -13,7 +13,7 @@ Use **Forgot password?** to request a reset link. Theme preferences stay in your
 
 ## Freezers and stock
 
-Shift-click to select a rectangle. Command-click or Control-click toggles individual slots. Clear the selection before importing or changing the grid. **Inventory → Repository** restores archived items to their original slot or the first available one.
+Shift-click to select a rectangle. Command-click or Control-click toggles individual slots. Clear the selection before importing or changing the grid. **Inventory → Repository** restores archived items to their original slot or an empty slot you choose.
 
 Use **Stock tracker** to adjust quantities, set thresholds or reorder. Receiving a linked order updates the count. The bell shows low stock, expirations within 30 days and recent activity. Follow individual records or mute alert categories.
 

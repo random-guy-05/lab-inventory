@@ -1013,24 +1013,24 @@ function showImportError(message) {
     '</p><form method="dialog" class="dialog-actions"><button class="secondary">Close</button></form>';
   dialog.showModal();
 }
-async function saveInventoryImport(rows, required, boxId) {
+function saveInventoryImport(rows, required, boxId) {
   const next = { ...state, nodes: [...state.nodes], samples: [...state.samples] };
   const occupied = new Set(next.samples.map((item) => item.box + '/' + item.position));
   const ids = new Set([...next.samples, ...(next.archived ?? [])].map((sample) => sample.id));
   for (const [index, record] of rows.entries()) {
     const line = 'Record ' + (index + 1);
-    if (!required.every((field) => record[field].trim())) throw Error(line + ' is missing a required field.');
-    const coordinate = record.position.trim().toUpperCase();
+    if (!required.every((field) => record[field])) throw Error(line + ' is missing a required field.');
+    const coordinate = record.position.toUpperCase();
     let parent = boxId;
     for (const type of boxId ? [] : ['Freezer', 'Shelf', 'Rack', 'Box']) {
-      const name = record[type.toLowerCase()].trim();
+      const name = record[type.toLowerCase()];
       let container = next.nodes.find((item) => item.parent === parent && item.name.toLowerCase() === name.toLowerCase());
       if (!container) {
         container = { id: uuid(), parent, name, type, created: today() };
         if (type === 'Box') {
-          container.rows = Number(record.box_rows?.trim() || 9);
-          container.columns = Number(record.box_columns?.trim() || 9);
-          container.axisDirection = Number(record.axis_direction?.trim() || 1);
+          container.rows = Number(record.box_rows || 9);
+          container.columns = Number(record.box_columns || 9);
+          container.axisDirection = Number(record.axis_direction || 1);
           if (![0, 1, 2].includes(container.axisDirection)) throw Error(line + ' has an invalid axis direction.');
           if (!validDimensions(container.rows, container.columns)) throw Error(line + ' has invalid box dimensions.');
         }
@@ -1045,11 +1045,11 @@ async function saveInventoryImport(rows, required, boxId) {
     if (!position) throw Error(line + ' has a position outside its box.');
     const key = parent + '/' + position;
     if (occupied.has(key)) throw Error(line + ' would overwrite an occupied position.');
-    const id = record.id?.trim() || uuid();
+    const id = record.id || uuid();
     if (ids.has(id)) throw Error(line + ' uses an existing sample ID.');
     occupied.add(key);
     ids.add(id);
-    const sample = Object.fromEntries(fields.map((field) => [field, record[field]?.trim() ?? '']));
+    const sample = Object.fromEntries(fields.map((field) => [field, record[field]]));
     let customFields = {};
     if (record.custom_fields) {
       try { customFields = JSON.parse(record.custom_fields); }
@@ -1064,9 +1064,8 @@ async function saveInventoryImport(rows, required, boxId) {
     if (invalid) throw Error(line + ' needs a valid value for ' + invalid.label + '.');
     next.samples.push({ ...sample, customFields, id, box: parent, position, created: today(), modified: today() });
   }
-  const error = await commit(next, 'Imported ' + rows.length + ' inventory records',
+  return commit(next, 'Imported ' + rows.length + ' inventory records',
     { box: boxId, ids: next.samples.slice(-rows.length).map((item) => item.id) });
-  return error;
 }
 document.querySelectorAll('[data-icon]').forEach((element) => { element.innerHTML = icon(element.dataset.icon); });
 document.querySelectorAll('[data-view]').forEach((button) => {

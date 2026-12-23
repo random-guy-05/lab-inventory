@@ -3,9 +3,8 @@ import { defaultStock, nextStatus } from './stock-data.js';
 import { displayPosition, emptyPositions } from './storage-grid.js';
 import { downloadCsv } from '../download.js';
 import { importMappedCsv } from './import-csv.js';
-import { barcode } from "./barcode.js";
+import { barcode } from './barcode.js';
 import { emptyArt, spaceArt } from '../../illustrations.js';
-
 
 const titles = { consumables: 'Consumables', orders: 'Orders', stock: 'Stock tracker', repository: 'Repository' };
 const actionLabel = { Requested: 'Approve', Approved: 'Place order', Ordered: 'Receive', Received: 'Archive order', Cancelled: 'Archive order' };
@@ -19,8 +18,6 @@ const orderFields = [['catalog', 'Catalog no.'], ['reference', 'Reference'], ['l
 const orderTitle = (order) => order.requestedBy || 'Unknown requester';
 const initials = (name) => (String(name).match(/[A-Za-z0-9]+/g) ?? ['?']).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 const avatarTone = (name) => [...String(name)].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 6;
-const validExpiration = (value) => !value || (/^\d{4}-\d{2}-\d{2}$/.test(value) &&
-  Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value);
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 export function renderStockViews({ $, icon, escape, today, uuid, state, commit, navigate, render, showForm, metadata, notify, inventoryNav, addFile, fileLinks, member }) {
   const data = () => state().stockData ?? defaultStock;
@@ -293,7 +290,6 @@ export function renderStockViews({ $, icon, escape, today, uuid, state, commit, 
               return 'Check the ID, name and quantities in record ' + (index + 1) + '.';
             }
             ids.add(id);
-            if (!validExpiration(item.expiration)) return 'Use YYYY-MM-DD for expiration in record ' + (index + 1) + '.';
             items.push({ ...item, id, quantity, minimum, category, created: today(), createdBy: actor() });
           }
           return save({ items: [...data().items, ...items] }, 'Imported ' + items.length + ' consumables');

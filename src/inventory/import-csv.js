@@ -1,3 +1,4 @@
+import { validDate } from './sample-types.js';
 import { readSpreadsheet } from './spreadsheets.js';
 import { readCsv } from './csv.js';
 
@@ -38,17 +39,22 @@ export async function importMappedCsv(file, {
     const locate = (key, infer = false) => {
       const names = infer ? [normalize(key), ...(aliases[key] ?? [])] : [normalize(key)];
       for (const name of names) {
-        const matches = columns.flatMap((column, index) => name === column ? [index] : []);
-        if (matches.length === 1) return matches[0];
+        const index = columns.indexOf(name);
+        if (index >= 0 && index === columns.lastIndexOf(name)) return index;
       }
       return -1;
     };
     const direct = new Map(fields.map((key) => [key, locate(key)]));
     const convert = (mapping) => rows.map((row) =>
       Object.fromEntries(fields.map((key) => [key, row[mapping.get(key)]?.trim() ?? ''])));
+    const submit = (mapping) => {
+      const records = convert(mapping);
+      const invalid = records.findIndex(({ expiration }) => expiration && !validDate(expiration));
+      return invalid < 0 ? save(records) : 'Use YYYY-MM-DD for expiration in record ' + (invalid + 1) + '.';
+    };
     const unusual = columns.some((column) => !fields.some((field) => normalize(field) === column));
     if (!unusual && new Set(columns).size === columns.length && required.every((key) => direct.get(key) >= 0)) {
-      const failure = await save(convert(direct));
+      const failure = await submit(direct);
       if (failure) report(failure);
       return;
     }
@@ -60,15 +66,15 @@ export async function importMappedCsv(file, {
       if (Array.isArray(saved)) stored = saved.filter((entry) => Array.isArray(entry) && entry.length === 2);
     } catch {  }
     const remembered = stored.find(([key]) => key === signature)?.[1];
-    const suggested = (key) => {
+    const suggested = fields.map((key) => {
       const index = remembered?.[key];
       return Number.isInteger(index) && index >= -1 && index < header.length ? index : locate(key, true);
-    };
+    });
     const mappingFields = fields.map((key, index) => `<div class="csv-map-row"><label for="map-column-${index}">
       ${caption(key)}${required.includes(key) ? ' *' : ''}</label><select id="map-column-${index}" name="${key}" ${required.includes(key) ? 'required' : ''}>
       <option value="">${required.includes(key) ? 'Choose a column' : 'Skip'}</option>
       ${header.map((title, column) => '<option value="' + column + '"' +
-        (suggested(key) === column ? ' selected' : '') + '>' +
+        (suggested[index] === column ? ' selected' : '') + '>' +
         escape(title.trim() || '(blank heading)') + ' · ' + (column + 1) + '</option>').join('')}</select></div>`).join('');
     const example = header.slice(0, 8).map((title, index) => `<tr><th>${escape(title)}</th>
       ${rows.slice(0, 3).map((row) => '<td>' + escape(row[index].slice(0, 100)) + '</td>').join('')}</tr>`).join('');
@@ -81,7 +87,7 @@ export async function importMappedCsv(file, {
       const indexes = new Map(fields.map((key) => [key, form.get(key) ? Number(form.get(key)) : -1]));
       const mapped = [...indexes.values()].filter((index) => index >= 0);
       if (new Set(mapped).size !== mapped.length) return 'Use a separate column for each field.';
-      const failure = await save(convert(indexes));
+      const failure = await submit(indexes);
       if (!failure && (remembered || form.has('remember'))) {
         const remaining = stored.filter(([key]) => key !== signature);
         if (form.has('remember')) remaining.unshift([signature, Object.fromEntries(indexes)]);

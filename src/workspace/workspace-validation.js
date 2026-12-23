@@ -106,10 +106,8 @@ export function validateInventory(state) {
     strings(item, ['type', 'owner', 'quantity', 'expiration', 'notes', 'reference', 'catalog', 'lot', 'source', 'created', 'modified']) &&
     (item.metadata === undefined || (object(item.metadata) && Object.values(item.metadata).every(text))) &&
     (item.parents === undefined || (list(item.parents) && item.parents.every(key))) && filesValid(item.files) && typeValues(item);
-  if (!collection(state.samples, (item) => validItem(item) && positions.get(item.box)?.has(item.position)) ||
+  if (!collection(state.samples, (item) => validItem(item) && positions.get(item.box)?.delete(item.position)) ||
       !collection(archived, (item) => validItem(item) && positions.has(item.box) && /^[A-Z](?:[1-9]|1[0-9]|2[0-6])$/.test(item.position))) return false;
-  const slots = state.samples.map((item) => JSON.stringify([item.box, item.position]));
-  if (new Set(slots).size !== slots.length) return false;
   const all = [...state.samples, ...archived];
   const items = byId(all);
   if (items.size !== all.length || !all.every((item) => (item.parents ?? []).every((id) => items.has(id) && id !== item.id))) return false;
